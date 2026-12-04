@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1796285724105,
+  "lastUpdated": 1796354239330,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -20101,6 +20101,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "d01d9d054a9ce1f8e78afea23d37b9e2596a4eec",
+          "message": "feat: Upgrade to the dotnet 11 (#861)\n\n* chore: upgrade SDK version to 11.0.100 in global.json\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: add net11.0 to TargetFrameworks in Directory.Build.props\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: add net11.0 to TargetFrameworks in OpenFeature.AotCompatibility.csproj\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade AOT compatibility to target net11.0 and update package version\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade project to target .NET 11.0 and update related configurations\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: conditionally include System.Net.Http.Json for compatibility with .NET 11.0\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade devcontainer image to .NET 11.0 and update runtime versions\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>",
+          "timestamp": "2026-12-03T08:07:33Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/d01d9d054a9ce1f8e78afea23d37b9e2596a4eec"
+        },
+        "date": 1796354239330,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.100",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.0 (11.0.0, 11.0.26.53018)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9742.78804720365,
+            "unit": "ns",
+            "range": "± 21.59362773811845",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9474.316865539551,
+            "unit": "ns",
+            "range": "± 30.14935832999367",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9421.786783854166,
+            "unit": "ns",
+            "range": "± 57.23470589302299",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9690.910309855144,
+            "unit": "ns",
+            "range": "± 45.13974396937706",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9557.330482991536,
+            "unit": "ns",
+            "range": "± 19.72529369091996",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9753.105653381348,
+            "unit": "ns",
+            "range": "± 51.23086059844645",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9506.04170880999,
+            "unit": "ns",
+            "range": "± 46.41791355650278",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9464.09122140067,
+            "unit": "ns",
+            "range": "± 37.46942184944491",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9669.766176663912,
+            "unit": "ns",
+            "range": "± 25.977817381625947",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9616.089158865121,
+            "unit": "ns",
+            "range": "± 36.81057030182569",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9626.689775739398,
+            "unit": "ns",
+            "range": "± 28.227062659242165",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9563.196913499098,
+            "unit": "ns",
+            "range": "± 27.21882532435707",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9766.306584676107,
+            "unit": "ns",
+            "range": "± 10.557729101854795",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9590.672409057617,
+            "unit": "ns",
+            "range": "± 69.21396186635647",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9643.53477360652,
+            "unit": "ns",
+            "range": "± 13.688538901409613",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -21069,6 +21204,57 @@
             "value": 5751.483788553874,
             "unit": "ns",
             "range": "± 36.296932602100306",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "d01d9d054a9ce1f8e78afea23d37b9e2596a4eec",
+          "message": "feat: Upgrade to the dotnet 11 (#861)\n\n* chore: upgrade SDK version to 11.0.100 in global.json\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: add net11.0 to TargetFrameworks in Directory.Build.props\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: add net11.0 to TargetFrameworks in OpenFeature.AotCompatibility.csproj\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade AOT compatibility to target net11.0 and update package version\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade project to target .NET 11.0 and update related configurations\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: conditionally include System.Net.Http.Json for compatibility with .NET 11.0\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* chore: upgrade devcontainer image to .NET 11.0 and update runtime versions\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>",
+          "timestamp": "2026-12-03T08:07:33Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/d01d9d054a9ce1f8e78afea23d37b9e2596a4eec"
+        },
+        "date": 1796354239330,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.100",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.0 (11.0.0, 11.0.26.53018)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 704.8156022344317,
+            "unit": "ns",
+            "range": "± 5.672389559599929",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 1742.5351776123048,
+            "unit": "ns",
+            "range": "± 10.906620121392892",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 7457.000588480631,
+            "unit": "ns",
+            "range": "± 43.254082182245305",
             "bytesAllocated": 4008
           }
         ]
