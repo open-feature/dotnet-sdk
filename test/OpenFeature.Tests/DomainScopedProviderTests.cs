@@ -9,12 +9,16 @@ public class DomainScopedProviderTests : ClearOpenFeatureInstanceFixture
     [Specification("2.4.1", "The `provider` MAY define an initialization function which accepts the global `evaluation context` and an optional bound `domain`, which performs initialization logic relevant to the provider.")]
     public async Task Default_Provider_Is_Initialized_With_A_Null_Domain()
     {
-        var provider = new DomainRecordingProvider();
+        var provider = new DomainRecordingProvider { DomainScoped = true };
+        Assert.False(provider.IsDomainBound);
+        Assert.Null(provider.BoundDomain);
 
         await Api.Instance.SetProviderAsync(provider, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, provider.InitializeCount);
         Assert.Null(provider.LastDomain);
+        Assert.True(provider.IsDomainBound);
+        Assert.Null(provider.BoundDomain);
     }
 
     [Fact]
@@ -24,11 +28,15 @@ public class DomainScopedProviderTests : ClearOpenFeatureInstanceFixture
     public async Task Named_Provider_Is_Initialized_With_Its_Bound_Domain()
     {
         var provider = new DomainRecordingProvider { DomainScoped = true };
+        Assert.False(provider.IsDomainBound);
+        Assert.Null(provider.BoundDomain);
 
         await Api.Instance.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
 
         Assert.Equal(1, provider.InitializeCount);
         Assert.Equal("domain-a", provider.LastDomain);
+        Assert.True(provider.IsDomainBound);
+        Assert.Equal("domain-a", provider.BoundDomain);
     }
 
     [Fact]

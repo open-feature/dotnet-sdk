@@ -130,10 +130,11 @@ public abstract class FeatureProvider
     }
 
     /// <summary>
-    /// Binds this provider to the given domain.
+    /// Binds this provider to the given domain, or to the default provider when <paramref name="domain"/> is <c>null</c>.
     /// </summary>
     /// <remarks>
-    /// A <c>null</c> domain means the provider is bound as the default provider. This is not the same as unbound.
+    /// A provider that is not bound has <see cref="IsDomainBound"/> set to <c>false</c>. A provider bound as the
+    /// default has <see cref="IsDomainBound"/> set to <c>true</c> and a <see cref="BoundDomain"/> of <c>null</c>.
     /// </remarks>
     /// <param name="domain">The domain to bind to, or <c>null</c> for the default provider.</param>
     /// <returns><c>true</c> if the provider is now bound to <paramref name="domain"/>, or was already bound to it.
@@ -204,6 +205,41 @@ public abstract class FeatureProvider
     /// <seealso href="https://openfeature.dev/specification/sections/providers#requirement-243">Specification 2.4.3</seealso>
     /// <seealso href="https://openfeature.dev/specification/sections/providers#requirement-244">Specification 2.4.4</seealso>
     public virtual bool IsDomainScoped => false;
+
+    /// <summary>
+    /// Gets whether this provider is currently bound to a domain or to the default provider.
+    /// </summary>
+    /// <remarks>
+    /// Only domain-scoped providers are bound. A provider bound as the default has a <see cref="BoundDomain"/> of
+    /// <c>null</c>; an unbound provider also has a <see cref="BoundDomain"/> of <c>null</c>.
+    /// </remarks>
+    public bool IsDomainBound
+    {
+        get
+        {
+            lock (this._domainBindingLock)
+            {
+                return this._isDomainBound;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the domain this provider is bound to, or <c>null</c> if it is unbound or bound as the default provider.
+    /// </summary>
+    /// <remarks>
+    /// Use <see cref="IsDomainBound"/> to distinguish an unbound provider from one bound as the default provider.
+    /// </remarks>
+    public string? BoundDomain
+    {
+        get
+        {
+            lock (this._domainBindingLock)
+            {
+                return this._boundDomain;
+            }
+        }
+    }
 
     /// <summary>
     /// <para>
