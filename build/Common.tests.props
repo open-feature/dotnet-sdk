@@ -24,6 +24,15 @@
     <PackageReference Include="Microsoft.Testing.Extensions.GitHubActionsReport" />
   </ItemGroup>
 
+  <!--
+    coverlet.MTP pulls in a vulnerable System.Text.Json (<= 10.0.15) transitively on frameworks that don't ship it
+    in-box. Pin the patched version for tests only so NuGetAudit (NU1903) doesn't fail restore.
+    See GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89.
+  -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Tests')) And !$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <PackageReference Include="System.Text.Json" VersionOverride="10.0.16" />
+  </ItemGroup>
+
   <!-- Stops warning to use the .ConfigureAwait method. Tests should configure the await context as opposed to library code -->
   <PropertyGroup>
     <NoWarn>$(NoWarn);CA2007</NoWarn>
