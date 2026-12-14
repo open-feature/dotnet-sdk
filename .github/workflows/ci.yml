@@ -76,33 +76,7 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Check that every gated job succeeded
-        env:
-          NEEDS_JSON: ${{ toJSON(needs) }}
-          # Jobs allowed to report `skipped`. Anything else that skips fails the gate, so an
-          # accidental `if:` cannot quietly stop gating a job.
-          ALLOWED_SKIPS: coverage
-        run: |
-          {
-            echo "### CI Gate"
-            echo ""
-            echo "| Job | Result |"
-            echo "| --- | --- |"
-            echo "$NEEDS_JSON" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-          failing=$(echo "$NEEDS_JSON" | jq -r --arg allowed "$ALLOWED_SKIPS" '
-            ($allowed | split(",") | map(select(length > 0))) as $ok
-            | to_entries[]
-            | select(.value.result != "success")
-            | select(.value.result != "skipped" or ([.key] - $ok | length) > 0)
-            | "\(.key): \(.value.result)"
-          ')
-
-          if [ -n "$failing" ]; then
-            echo "::error::One or more gated jobs did not succeed:"
-            echo "$failing"
-            exit 1
-          fi
-
-          echo "All gated jobs succeeded or were intentionally skipped."
+      - uses: open-feature/.github/actions/ci-gate@ce08d12fe76df42671d9fe1c4ef973c6f9ca71ec # main
+        with:
+          needs-json: ${{ toJSON(needs) }}
+          allowed-skips: coverage

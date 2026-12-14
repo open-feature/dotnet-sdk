@@ -5,6 +5,7 @@ using OpenFeature.Model;
 namespace OpenFeature.Tests.Hooks;
 
 [CollectionDefinition(nameof(MetricsHookTest), DisableParallelization = true)]
+[Collection(nameof(MetricsHookTest))]
 public class MetricsHookTest
 {
     [Fact]
