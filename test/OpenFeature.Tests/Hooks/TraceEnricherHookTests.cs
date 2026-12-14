@@ -8,6 +8,7 @@ using OpenTelemetry.Trace;
 namespace OpenFeature.Tests.Hooks;
 
 [CollectionDefinition(nameof(TraceEnricherHookTests), DisableParallelization = true)]
+[Collection(nameof(TraceEnricherHookTests))]
 public class TraceEnricherHookTests : IDisposable
 {
     private readonly List<Activity> _exportedItems;
