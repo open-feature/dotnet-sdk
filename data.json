@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1797248545328,
+  "lastUpdated": 1797276153031,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -21991,6 +21991,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "b1fa1ffdc3c81fd65c573ff58e87e514dff029f7",
+          "message": "chore(deps): update xunit-dotnet monorepo (#868)\n\n* chore(deps): update xunit-dotnet monorepo\n\n* test: assign hook tests to their non-parallel collections\n\nxunit.analyzers bundled with xunit.v3 4.0.4 adds xUnit1073, which flags\nthe [CollectionDefinition] on MetricsHookTest and TraceEnricherHookTests\nas unused. The definitions were never applied because the classes lacked\na matching [Collection] attribute, so DisableParallelization had no effect.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\nCo-authored-by: André Silva <2493377+askpt@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-14T19:13:56Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/b1fa1ffdc3c81fd65c573ff58e87e514dff029f7"
+        },
+        "date": 1797276153031,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V74",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7132.937335968018,
+            "unit": "ns",
+            "range": "± 29.041917133916407",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7048.9319904033955,
+            "unit": "ns",
+            "range": "± 7.729710590961106",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7016.552296774728,
+            "unit": "ns",
+            "range": "± 18.935903172623938",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7209.899254353842,
+            "unit": "ns",
+            "range": "± 23.37849230159414",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7151.680717468262,
+            "unit": "ns",
+            "range": "± 17.821173990477924",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7217.052879333496,
+            "unit": "ns",
+            "range": "± 28.86148509691323",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 6998.547207423619,
+            "unit": "ns",
+            "range": "± 44.491213074625136",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7064.1156951904295,
+            "unit": "ns",
+            "range": "± 71.2499669482068",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7095.190076010568,
+            "unit": "ns",
+            "range": "± 46.635024608020764",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7128.701679229736,
+            "unit": "ns",
+            "range": "± 15.543719148663017",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7201.938812255859,
+            "unit": "ns",
+            "range": "± 38.367362320520236",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7208.942121778216,
+            "unit": "ns",
+            "range": "± 29.721593851472623",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7205.080144064767,
+            "unit": "ns",
+            "range": "± 24.806931911867967",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7111.1238526564375,
+            "unit": "ns",
+            "range": "± 21.033779232563948",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7080.112324054425,
+            "unit": "ns",
+            "range": "± 16.138905553891426",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -23673,6 +23808,57 @@
             "value": 5595.880736130935,
             "unit": "ns",
             "range": "± 37.815308017352464",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "b1fa1ffdc3c81fd65c573ff58e87e514dff029f7",
+          "message": "chore(deps): update xunit-dotnet monorepo (#868)\n\n* chore(deps): update xunit-dotnet monorepo\n\n* test: assign hook tests to their non-parallel collections\n\nxunit.analyzers bundled with xunit.v3 4.0.4 adds xUnit1073, which flags\nthe [CollectionDefinition] on MetricsHookTest and TraceEnricherHookTests\nas unused. The definitions were never applied because the classes lacked\na matching [Collection] attribute, so DisableParallelization had no effect.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\nCo-authored-by: André Silva <2493377+askpt@users.noreply.github.com>\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-14T19:13:56Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/b1fa1ffdc3c81fd65c573ff58e87e514dff029f7"
+        },
+        "date": 1797276153031,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V74",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 594.8787628809611,
+            "unit": "ns",
+            "range": "± 7.056657974689108",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 1371.9931355794272,
+            "unit": "ns",
+            "range": "± 10.930069873417189",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 5829.670570960412,
+            "unit": "ns",
+            "range": "± 14.283341913614546",
             "bytesAllocated": 4008
           }
         ]
