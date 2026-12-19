@@ -7,7 +7,7 @@ You can contribute to this project from a Windows, macOS or Linux machine.
 On all platforms, the minimum requirements are:
 
 -   Git client and command line tools.
--   .netstandard 2.0 or higher capable dotnet sdk (.Net Framework 4.6.2 or higher/.Net 8 or higher).
+-   .netstandard 2.0 or higher capable dotnet sdk (.Net Framework 4.7.2 or higher/.Net 8 or higher).
 
 ### Linux or MacOS
 
@@ -16,7 +16,7 @@ On all platforms, the minimum requirements are:
 ### Windows
 
 -   JetBrains Rider 2022.2+ or Visual Studio 2022+ or Visual Studio Code
--   .NET Framework 4.6.2+
+-   .NET Framework 4.7.2+
 
 ### Development Containers
 

@@ -12,7 +12,7 @@ OpenFeature.Hosting is an extension for the [OpenFeature .NET SDK](https://githu
 ### Requirements
 
 - .NET 8+
-- .NET Framework 4.6.2+
+- .NET Framework 4.7.2+
 
 ### Installation
 
