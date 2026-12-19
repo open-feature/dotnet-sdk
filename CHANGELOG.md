@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.15.0](https://github.com/open-feature/dotnet-sdk/compare/v2.14.2...v2.15.0) (2026-12-19)
+
+
+### 🐛 Bug Fixes
+
+* **build:** pin patched System.Text.Json for test projects ([91d813e](https://github.com/open-feature/dotnet-sdk/commit/91d813ee4aeedb4305e8ceefa99ba34647e037c2))
+
+
+### ✨ New Features
+
+* Upgrade to the dotnet 11 ([#861](https://github.com/open-feature/dotnet-sdk/issues/861)) ([d01d9d0](https://github.com/open-feature/dotnet-sdk/commit/d01d9d054a9ce1f8e78afea23d37b9e2596a4eec))
+
 ## [2.14.2](https://github.com/open-feature/dotnet-sdk/compare/v2.14.1...v2.14.2) (2026-11-21)
 
 
