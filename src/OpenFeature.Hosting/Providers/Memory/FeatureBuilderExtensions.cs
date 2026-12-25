@@ -95,7 +95,7 @@ public static partial class FeatureBuilderExtensions
 
     private static FeatureProvider CreateProvider(IServiceProvider provider, string domain)
     {
-        var options = provider.GetRequiredService<IOptionsSnapshot<InMemoryProviderOptions>>().Get(domain);
+        var options = provider.GetRequiredService<IOptionsMonitor<InMemoryProviderOptions>>().Get(domain);
         if (options.Flags == null)
         {
             return new InMemoryProvider();
