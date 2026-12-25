@@ -85,6 +85,12 @@ public static partial class OpenFeatureBuilderExtensions
 
         builder.HasDefaultProvider = true;
         builder.Services.PostConfigure<TOptions>(options => options.AddDefaultProviderName());
+        if (typeof(TOptions) != typeof(OpenFeatureOptions))
+        {
+            // FeatureLifecycleManager reads IOptions<OpenFeatureOptions>, a separate instance from IOptions<TOptions>.
+            builder.Services.PostConfigure<OpenFeatureOptions>(options => options.AddDefaultProviderName());
+        }
+
         if (configureOptions != null)
         {
             builder.Services.Configure(configureOptions);
@@ -118,6 +124,12 @@ public static partial class OpenFeatureBuilderExtensions
         builder.DomainBoundProviderRegistrationCount++;
 
         builder.Services.PostConfigure<TOptions>(options => options.AddProviderName(domain));
+        if (typeof(TOptions) != typeof(OpenFeatureOptions))
+        {
+            // FeatureLifecycleManager reads IOptions<OpenFeatureOptions>, a separate instance from IOptions<TOptions>.
+            builder.Services.PostConfigure<OpenFeatureOptions>(options => options.AddProviderName(domain));
+        }
+
         if (configureOptions != null)
         {
             builder.Services.Configure(domain, configureOptions);
