@@ -290,7 +290,7 @@ public class ProviderExtensionsTests
         this._mockProvider.ResolveBooleanValueAsync(TestFlagKey, defaultValue, this._evaluationContext, cancellationTokenSource.Token)
             .Returns(async _ =>
             {
-                // net462 does not support CancellationTokenSource.CancelAfter
+                // CancellationTokenSource.CancelAsync does not exist on .NET Framework (net472 test target)
                 // ReSharper disable once MethodHasAsyncOverload
                 cancellationTokenSource.Cancel();
                 await Task.Delay(100, cancellationTokenSource.Token);
