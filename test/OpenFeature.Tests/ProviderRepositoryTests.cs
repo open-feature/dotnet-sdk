@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using OpenFeature.Constant;
 using OpenFeature.Model;
 
@@ -458,6 +461,71 @@ public class ProviderRepositoryTests
     }
 
     [Fact]
+    public async Task Shutdown_Calls_Every_Provider_When_Providers_Do_Not_Finish()
+    {
+        var repository = new ProviderRepository();
+        var releaseShutdown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var provider1 = CreateProviderWithShutdown("provider1", releaseShutdown.Task);
+        var provider2 = CreateProviderWithShutdown("provider2", releaseShutdown.Task);
+        var provider3 = CreateProviderWithShutdown("provider3", releaseShutdown.Task);
+
+        var context = new EvaluationContextBuilder().Build();
+
+        await repository.SetProviderAsync(provider1, context, cancellationToken: TestContext.Current.CancellationToken);
+        await repository.SetProviderAsync("A", provider2, context, cancellationToken: TestContext.Current.CancellationToken);
+        await repository.SetProviderAsync("B", provider3, context, cancellationToken: TestContext.Current.CancellationToken);
+
+        var shutdown = repository.ShutdownAsync(cancellationToken: CancellationToken.None);
+
+        _ = provider1.Received(1).ShutdownAsync(Arg.Any<CancellationToken>());
+        _ = provider2.Received(1).ShutdownAsync(Arg.Any<CancellationToken>());
+        _ = provider3.Received(1).ShutdownAsync(Arg.Any<CancellationToken>());
+        Assert.False(shutdown.IsCompleted);
+
+        releaseShutdown.TrySetResult(true);
+        await Utils.WaitOrTimeoutAsync(shutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public async Task Canceled_Shutdown_Logs_Providers_That_Fail_Or_Do_Not_Finish()
+    {
+        var logger = new FakeLogger();
+        var repository = new ProviderRepository();
+        repository.SetLogger(logger);
+
+        var hanging = CreateProviderWithShutdown("hanging", Task.Delay(Timeout.Infinite, CancellationToken.None));
+        var finished = CreateProviderWithShutdown("finished", Task.CompletedTask);
+        var faulted = CreateProviderWithShutdown("faulted", Task.FromException(new InvalidOperationException("faulted")));
+        var throwing = CreateProviderWithShutdown("throwing", Task.CompletedTask);
+        throwing.ShutdownAsync(Arg.Any<CancellationToken>()).Throws(new InvalidOperationException("throwing"));
+
+        var context = new EvaluationContextBuilder().Build();
+
+        await repository.SetProviderAsync(hanging, context, cancellationToken: TestContext.Current.CancellationToken);
+        await repository.SetProviderAsync("A", finished, context, cancellationToken: TestContext.Current.CancellationToken);
+        await repository.SetProviderAsync("B", faulted, context, cancellationToken: TestContext.Current.CancellationToken);
+        await repository.SetProviderAsync("C", throwing, context, cancellationToken: TestContext.Current.CancellationToken);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var shutdown = repository.ShutdownAsync(cancellationToken: cancellationTokenSource.Token);
+        Assert.False(shutdown.IsCompleted);
+
+        cancellationTokenSource.Cancel();
+        await Utils.WaitOrTimeoutAsync(shutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+
+        var records = logger.Collector.GetSnapshot();
+        Assert.Equal(3, records.Count);
+        Assert.All(records, record =>
+        {
+            Assert.Equal(105, record.Id);
+            Assert.Equal(LogLevel.Error, record.Level);
+        });
+        Assert.IsAssignableFrom<OperationCanceledException>(Assert.Single(records, record => record.Message.Contains("hanging")).Exception);
+        Assert.IsType<InvalidOperationException>(Assert.Single(records, record => record.Message.Contains("faulted")).Exception);
+        Assert.IsType<InvalidOperationException>(Assert.Single(records, record => record.Message.Contains("throwing")).Exception);
+    }
+
+    [Fact]
     public async Task Setting_Same_Default_Provider_Has_No_Effect()
     {
         var repository = new ProviderRepository();
@@ -505,5 +573,14 @@ public class ProviderRepositoryTests
         await repository.SetProviderAsync("named-provider", null, context, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal(defaultProvider, repository.GetProvider("named-provider"));
+    }
+
+    private static FeatureProvider CreateProviderWithShutdown(string name, Task shutdown)
+    {
+        var provider = Substitute.For<FeatureProvider>();
+        provider.Status.Returns(ProviderStatus.NotReady);
+        provider.GetMetadata().Returns(new Metadata(name));
+        provider.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(shutdown);
+        return provider;
     }
 }

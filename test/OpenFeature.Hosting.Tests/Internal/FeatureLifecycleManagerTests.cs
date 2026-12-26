@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Logging.Testing;
+using NSubstitute;
 using OpenFeature.Constant;
 using OpenFeature.Hosting.Internal;
 
@@ -164,6 +165,59 @@ public class FeatureLifecycleManagerTests : IAsyncLifetime
         var actualProvider = api.GetProvider();
         Assert.NotEqual(provider, actualProvider); // Default provider should be set after shutdown
         Assert.Empty(api.GetHooks()); // Hooks should be cleared
+    }
+
+    [Fact]
+    public async Task ShutdownAsync_PassesCancellationTokenToProvider()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var provider = Substitute.For<FeatureProvider>();
+
+        var api = Api.Instance;
+        await api.SetProviderAsync(provider, TestContext.Current.CancellationToken);
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        // Act
+        using var serviceProvider = services.BuildServiceProvider();
+        var lifecycleManager = new FeatureLifecycleManager(api, serviceProvider, NullLogger<FeatureLifecycleManager>.Instance);
+        await lifecycleManager.ShutdownAsync(cancellationTokenSource.Token);
+
+        // Assert
+        await provider.Received(1).ShutdownAsync(cancellationTokenSource.Token);
+    }
+
+    [Fact]
+    public async Task ShutdownAsync_StopsWaitingForProvider_WhenCanceled()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        var releaseShutdown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var provider = Substitute.For<FeatureProvider>();
+        provider.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(releaseShutdown.Task);
+
+        var api = Api.Instance;
+        await api.SetProviderAsync(provider, TestContext.Current.CancellationToken);
+        using var cancellationTokenSource = new CancellationTokenSource();
+
+        try
+        {
+            // Act
+            using var serviceProvider = services.BuildServiceProvider();
+            var lifecycleManager = new FeatureLifecycleManager(api, serviceProvider, NullLogger<FeatureLifecycleManager>.Instance);
+            var shutdown = lifecycleManager.ShutdownAsync(cancellationTokenSource.Token).AsTask();
+            cancellationTokenSource.Cancel();
+
+            // Assert
+            var completed = await Task.WhenAny(shutdown, Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+            Assert.Equal(shutdown, completed);
+            await shutdown;
+        }
+        finally
+        {
+            // Lets the shutdown between the tests finish if this one failed.
+            releaseShutdown.TrySetResult(true);
+        }
     }
 
     [Fact]

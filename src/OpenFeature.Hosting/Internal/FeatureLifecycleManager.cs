@@ -56,7 +56,7 @@ internal sealed partial class FeatureLifecycleManager : IFeatureLifecycleManager
     public async ValueTask ShutdownAsync(CancellationToken cancellationToken = default)
     {
         this.LogShuttingDownFeatureProvider();
-        await _featureApi.ShutdownAsync().ConfigureAwait(false);
+        await _featureApi.ShutdownAsync(cancellationToken).ConfigureAwait(false);
     }
 
     [LoggerMessage(200, LogLevel.Information, "Starting initialization of the feature provider")]

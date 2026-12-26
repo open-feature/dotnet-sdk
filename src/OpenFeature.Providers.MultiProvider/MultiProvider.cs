@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenFeature.Constant;
+using OpenFeature.Extension;
 using OpenFeature.Model;
 using OpenFeature.Providers.MultiProvider.Models;
 using OpenFeature.Providers.MultiProvider.Strategies;
@@ -590,7 +591,7 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
         }
     }
 
-    private async Task ShutdownEventProcessingAsync()
+    private async Task ShutdownEventProcessingAsync(CancellationToken cancellationToken)
     {
         // Cancel event processing - protect against ObjectDisposedException during concurrent shutdown
         try
@@ -602,12 +603,13 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
             // Expected if already disposed during concurrent shutdown
         }
 
-        // Wait for all event listening tasks to complete, ignoring cancellation exceptions
+        // Wait for all event listening tasks to complete, ignoring cancellation exceptions.
+        // Not after the token is canceled: the caller may be gone then, and a dispose before the providers are called would skip them.
         if (this._eventListeningTasks.Count != 0)
         {
             try
             {
-                await Task.WhenAll(this._eventListeningTasks.Values).ConfigureAwait(false);
+                await Task.WhenAll(this._eventListeningTasks.Values).WaitWithCancellationAsync(cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -618,8 +620,14 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
     private async Task InternalShutdownAsync(CancellationToken cancellationToken)
     {
-        await this.ShutdownEventProcessingAsync().ConfigureAwait(false);
-        await this._shutdownSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await this.ShutdownEventProcessingAsync(cancellationToken).ConfigureAwait(false);
+
+        // An already canceled token must not keep the providers from being shut down, so it only limits the wait for another shutdown.
+        if (!await this._shutdownSemaphore.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
+        {
+            await this._shutdownSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
             // We should be able to shut down the provider when it is in Ready or Fatal status.

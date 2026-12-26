@@ -116,9 +116,9 @@ public class OpenFeatureTests : ClearOpenFeatureInstanceFixture
         await Api.Instance.SetProviderAsync(providerA, TestContext.Current.CancellationToken);
         await Api.Instance.SetProviderAsync("named", providerB, TestContext.Current.CancellationToken);
 
+#pragma warning disable xUnit1051
         await Api.Instance.ShutdownAsync();
 
-#pragma warning disable xUnit1051
         await providerA.Received(1).ShutdownAsync();
         await providerB.Received(1).ShutdownAsync();
 #pragma warning restore xUnit1051
@@ -140,14 +140,18 @@ public class OpenFeatureTests : ClearOpenFeatureInstanceFixture
 
         await api.SetProviderAsync(provider, TestContext.Current.CancellationToken);
 
+#pragma warning disable xUnit1051
         var firstShutdown = api.ShutdownAsync();
+#pragma warning restore xUnit1051
 #if NETFRAMEWORK
         var delayTask = Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         await Task.WhenAny(shutdownStarted.Task, delayTask);
 #else
         await shutdownStarted.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 #endif
+#pragma warning disable xUnit1051
         var secondShutdown = api.ShutdownAsync();
+#pragma warning restore xUnit1051
         var secondCompletedBeforeFirst = secondShutdown.IsCompleted;
 
         releaseShutdown.TrySetResult(true);
@@ -157,6 +161,101 @@ public class OpenFeatureTests : ClearOpenFeatureInstanceFixture
 #pragma warning disable xUnit1051
         await provider.Received(1).ShutdownAsync();
 #pragma warning restore xUnit1051
+    }
+
+    [Fact]
+    [Specification("1.6.1", "The API MUST define a mechanism to propagate a shutdown request to active providers.")]
+    public async Task OpenFeature_Should_Pass_CancellationToken_To_Providers_On_Shutdown()
+    {
+        var providerA = Substitute.For<FeatureProvider>();
+        providerA.Status.Returns(ProviderStatus.NotReady);
+
+        var providerB = Substitute.For<FeatureProvider>();
+        providerB.Status.Returns(ProviderStatus.NotReady);
+
+        await Api.Instance.SetProviderAsync(providerA, TestContext.Current.CancellationToken);
+        await Api.Instance.SetProviderAsync("named", providerB, TestContext.Current.CancellationToken);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+        await Api.Instance.ShutdownAsync(cancellationTokenSource.Token);
+
+        await providerA.Received(1).ShutdownAsync(cancellationTokenSource.Token);
+        await providerB.Received(1).ShutdownAsync(cancellationTokenSource.Token);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Canceled_Shutdown_Does_Not_Wait_For_Hanging_Provider(bool providerHonorsToken)
+    {
+        // Not the singleton, so that a provider that never finishes cannot affect other tests.
+        var api = new Api();
+        var hangingProvider = Substitute.For<FeatureProvider>();
+        hangingProvider.Status.Returns(ProviderStatus.NotReady);
+        hangingProvider.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(callInfo =>
+            Task.Delay(Timeout.Infinite, providerHonorsToken ? callInfo.Arg<CancellationToken>() : CancellationToken.None));
+        await api.SetProviderAsync(hangingProvider, TestContext.Current.CancellationToken);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var shutdown = api.ShutdownAsync(cancellationTokenSource.Token);
+        Assert.False(shutdown.IsCompleted);
+
+        cancellationTokenSource.Cancel();
+        await Utils.WaitOrTimeoutAsync(shutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+
+        // The API is reset and ready to use again.
+        Assert.NotSame(hangingProvider, api.GetProvider());
+        var nextProvider = new TestProvider();
+        await api.SetProviderAsync(nextProvider, TestContext.Current.CancellationToken);
+        Assert.Same(nextProvider, api.GetProvider());
+        await Utils.WaitOrTimeoutAsync(api.ShutdownAsync(TestContext.Current.CancellationToken), TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public async Task Shutdown_With_Canceled_Token_Still_Calls_Every_Provider()
+    {
+        var api = new Api();
+        var providerA = Substitute.For<FeatureProvider>();
+        providerA.Status.Returns(ProviderStatus.NotReady);
+        providerA.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.Delay(Timeout.Infinite, CancellationToken.None));
+
+        var providerB = Substitute.For<FeatureProvider>();
+        providerB.Status.Returns(ProviderStatus.NotReady);
+        providerB.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.Delay(Timeout.Infinite, CancellationToken.None));
+
+        await api.SetProviderAsync(providerA, TestContext.Current.CancellationToken);
+        await api.SetProviderAsync("named", providerB, TestContext.Current.CancellationToken);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+        cancellationTokenSource.Cancel();
+        await Utils.WaitOrTimeoutAsync(api.ShutdownAsync(cancellationTokenSource.Token), TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+
+        _ = providerA.Received(1).ShutdownAsync(cancellationTokenSource.Token);
+        _ = providerB.Received(1).ShutdownAsync(cancellationTokenSource.Token);
+    }
+
+    [Fact]
+    public async Task Shutdown_Waiting_For_Ongoing_Shutdown_Can_Be_Canceled()
+    {
+        var api = new Api();
+        var releaseShutdown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var provider = Substitute.For<FeatureProvider>();
+        provider.Status.Returns(ProviderStatus.NotReady);
+        provider.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(releaseShutdown.Task);
+        await api.SetProviderAsync(provider, TestContext.Current.CancellationToken);
+
+        var firstShutdown = api.ShutdownAsync(CancellationToken.None);
+
+        using var cancellationTokenSource = new CancellationTokenSource();
+        var secondShutdown = api.ShutdownAsync(cancellationTokenSource.Token);
+        cancellationTokenSource.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            Utils.WaitOrTimeoutAsync(secondShutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5)));
+        Assert.False(firstShutdown.IsCompleted);
+
+        releaseShutdown.TrySetResult(true);
+        await Utils.WaitOrTimeoutAsync(firstShutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
     }
 
     [Fact]

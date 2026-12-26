@@ -597,6 +597,34 @@ public class MultiProviderClassTests
     }
 
     [Fact]
+    public async Task ShutdownAsync_WithCanceledToken_StillShutsDownAllProviders()
+    {
+        // Arrange
+        var providerEntries = new List<ProviderEntry>
+        {
+            new(this._mockProvider1, Provider1Name),
+            new(this._mockProvider2, Provider2Name)
+        };
+        var multiProvider = new MultiProvider(providerEntries, this._mockStrategy);
+        await multiProvider.InitializeAsync(this._evaluationContext, TestContext.Current.CancellationToken);
+
+        this._mockProvider1.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        this._mockProvider2.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        // Act
+        var shutdown = multiProvider.ShutdownAsync(cts.Token);
+
+        // Assert
+        // Before the await, because the API does not wait for the provider when the token is canceled.
+        _ = this._mockProvider1.Received(1).ShutdownAsync(cts.Token);
+        _ = this._mockProvider2.Received(1).ShutdownAsync(cts.Token);
+        await shutdown;
+    }
+
+    [Fact]
     public async Task InitializeAsync_WithAllSuccessfulProviders_CompletesWithoutException()
     {
         // Arrange
