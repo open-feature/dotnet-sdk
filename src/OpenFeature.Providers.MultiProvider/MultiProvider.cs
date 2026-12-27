@@ -410,25 +410,26 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                 return;
             }
 
-            // For status-changing events, update provider status and check if MultiProvider status should change
-            UpdateProviderStatusFromEvent(registeredProvider, eventPayload);
-
-            // Check if MultiProvider status has changed due to this provider's status change
-            var providerStatuses = this._registeredProviders.Select(rp => rp.Status).ToList();
-            var newMultiProviderStatus = DetermineAggregateStatus(providerStatuses);
-
             ProviderStatus previousStatus;
+            ProviderStatus newMultiProviderStatus;
             ProviderEventTypes? eventType = null;
 
-            // Only emit event if MultiProvider status actually changed
             lock (this._providerStatusLock)
             {
-                // A shutdown cancels the token before it sets the status, so a late event cannot overwrite it
+                // A shutdown cancels the token before it sets the statuses, so a late event cannot overwrite them
                 if (cancellationToken.IsCancellationRequested)
                 {
                     return;
                 }
 
+                // For status-changing events, update provider status and check if MultiProvider status should change
+                UpdateProviderStatusFromEvent(registeredProvider, eventPayload);
+
+                // Check if MultiProvider status has changed due to this provider's status change
+                var providerStatuses = this._registeredProviders.Select(rp => rp.Status).ToList();
+                newMultiProviderStatus = DetermineAggregateStatus(providerStatuses);
+
+                // Only emit event if MultiProvider status actually changed
                 if (newMultiProviderStatus != this._providerStatus)
                 {
                     previousStatus = this._providerStatus;
@@ -471,6 +472,14 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                 Message = $"Error processing event from provider {registeredProvider.Name}: {ex.Message}",
                 ErrorType = ErrorType.General
             }, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private void SetProviderStatus(RegisteredProvider registeredProvider, ProviderStatus status)
+    {
+        lock (this._providerStatusLock)
+        {
+            registeredProvider.SetStatus(status);
         }
     }
 
@@ -651,12 +660,12 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                 try
                 {
                     await rp.Provider.ShutdownAsync(cancellationToken).ConfigureAwait(false);
-                    rp.SetStatus(ProviderStatus.NotReady);
+                    this.SetProviderStatus(rp, ProviderStatus.NotReady);
                     return new ChildProviderStatus { ProviderName = rp.Name };
                 }
                 catch (Exception ex)
                 {
-                    rp.SetStatus(ProviderStatus.Fatal);
+                    this.SetProviderStatus(rp, ProviderStatus.Fatal);
                     return new ChildProviderStatus { ProviderName = rp.Name, Error = ex };
                 }
             }).ToList();
