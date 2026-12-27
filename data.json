@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1798254864004,
+  "lastUpdated": 1798341458024,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -23881,6 +23881,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "b30bfdc0bfcb8dda1d3cfd2b7f21cb67857c0cdb",
+          "message": "ci: use portable PDBs in Debug to stop Windows coverage crashes (#874)",
+          "timestamp": "2026-12-24T07:15:21Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/b30bfdc0bfcb8dda1d3cfd2b7f21cb67857c0cdb"
+        },
+        "date": 1798341458024,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V74",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7069.09720916748,
+            "unit": "ns",
+            "range": "± 28.96276976535408",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7066.583047594343,
+            "unit": "ns",
+            "range": "± 33.07708022531382",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7025.149553571428,
+            "unit": "ns",
+            "range": "± 20.32360081433999",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7086.507532937186,
+            "unit": "ns",
+            "range": "± 18.08322437959088",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7248.695078713553,
+            "unit": "ns",
+            "range": "± 41.40159544611788",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7092.431647709438,
+            "unit": "ns",
+            "range": "± 14.347354697053982",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7046.7988115946455,
+            "unit": "ns",
+            "range": "± 15.68862044906014",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7020.838188680013,
+            "unit": "ns",
+            "range": "± 27.66901854096149",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7112.819458594689,
+            "unit": "ns",
+            "range": "± 17.852115023113655",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7125.720487867083,
+            "unit": "ns",
+            "range": "± 25.90153686196735",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7021.823508335994,
+            "unit": "ns",
+            "range": "± 16.715494267069136",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 6978.109313964844,
+            "unit": "ns",
+            "range": "± 19.80550650521285",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7118.027196443998,
+            "unit": "ns",
+            "range": "± 31.15128009935009",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 7067.485664367676,
+            "unit": "ns",
+            "range": "± 24.144567962921737",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 7029.134592328753,
+            "unit": "ns",
+            "range": "± 18.707795789583574",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -26277,6 +26412,57 @@
             "value": 7316.735127040318,
             "unit": "ns",
             "range": "± 23.687104637848872",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "b30bfdc0bfcb8dda1d3cfd2b7f21cb67857c0cdb",
+          "message": "ci: use portable PDBs in Debug to stop Windows coverage crashes (#874)",
+          "timestamp": "2026-12-24T07:15:21Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/b30bfdc0bfcb8dda1d3cfd2b7f21cb67857c0cdb"
+        },
+        "date": 1798341458024,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V74",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 570.5931553159442,
+            "unit": "ns",
+            "range": "± 3.89601692877104",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 1328.5611534118652,
+            "unit": "ns",
+            "range": "± 4.435136755292152",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 5657.527060190837,
+            "unit": "ns",
+            "range": "± 14.071729002612495",
             "bytesAllocated": 4008
           }
         ]
