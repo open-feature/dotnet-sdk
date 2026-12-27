@@ -145,7 +145,7 @@ builder.Services.Configure<FeatureLifecycleStateOptions>(options => {
 });
 ```
 
-The host's shutdown timeout (`HostOptions.ShutdownTimeout` on the .NET generic host) also limits the shutdown of the providers. When it expires, the host stops waiting for the providers that have not finished. By default the providers are shut down last (`FeatureStopState.Stopped`), so they get the time that the rest of the application has left.
+The host's shutdown timeout (`HostOptions.ShutdownTimeout` on the .NET generic host) also limits the shutdown of the providers. When it expires, the host stops waiting for the providers that have not finished. It cannot interrupt a provider that blocks the thread. By default the providers are shut down last (`FeatureStopState.Stopped`), so they get the time that the rest of the application has left.
 
 ## 📚 Further Reading
 

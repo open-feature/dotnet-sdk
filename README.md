@@ -314,7 +314,7 @@ The OpenFeature API provides a close function to perform a cleanup of all regist
 await Api.Instance.ShutdownAsync();
 ```
 
-To limit how long the shutdown can take, pass a `CancellationToken`. Every provider receives the token. When it is canceled, the SDK stops waiting for the providers that have not finished. If you set a logger with `Api.Instance.SetLogger`, an error is logged for each of them.
+To limit how long the shutdown can take, pass a `CancellationToken`. Every provider receives the token. When it is canceled, the SDK stops waiting for the providers that have not finished. It cannot interrupt a provider that blocks the thread. If you set a logger with `Api.Instance.SetLogger`, an error is logged for each of them.
 
 ```csharp
 // Wait for at most 5 seconds

@@ -423,6 +423,12 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
             // Only emit event if MultiProvider status actually changed
             lock (this._providerStatusLock)
             {
+                // A shutdown cancels the token before it sets the status, so a late event cannot overwrite it
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 if (newMultiProviderStatus != this._providerStatus)
                 {
                     previousStatus = this._providerStatus;
@@ -591,7 +597,7 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
         }
     }
 
-    private async Task ShutdownEventProcessingAsync(CancellationToken cancellationToken)
+    private void CancelEventProcessing()
     {
         // Cancel event processing - protect against ObjectDisposedException during concurrent shutdown
         try
@@ -602,9 +608,11 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
         {
             // Expected if already disposed during concurrent shutdown
         }
+    }
 
-        // Wait for all event listening tasks to complete, ignoring cancellation exceptions.
-        // Not after the token is canceled: the caller may be gone then, and a dispose before the providers are called would skip them.
+    private async Task WaitForEventListenersAsync(CancellationToken cancellationToken)
+    {
+        // Wait for all event listening tasks to complete, ignoring cancellation exceptions
         if (this._eventListeningTasks.Count != 0)
         {
             try
@@ -620,7 +628,7 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
     private async Task InternalShutdownAsync(CancellationToken cancellationToken)
     {
-        await this.ShutdownEventProcessingAsync(cancellationToken).ConfigureAwait(false);
+        this.CancelEventProcessing();
 
         // An already canceled token must not keep the providers from being shut down, so it only limits the wait for another shutdown.
         if (!await this._shutdownSemaphore.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
@@ -633,9 +641,11 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
             // We should be able to shut down the provider when it is in Ready or Fatal status.
             if ((this.Status != ProviderStatus.Ready && this.Status != ProviderStatus.Fatal) || this._disposed == 1)
             {
+                await this.WaitForEventListenersAsync(cancellationToken).ConfigureAwait(false);
                 return;
             }
 
+            // Call the providers before the first wait: the caller may stop waiting then, and a dispose would skip the providers not called yet.
             var shutdownTasks = this._registeredProviders.Select(async rp =>
             {
                 try
@@ -649,8 +659,9 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                     rp.SetStatus(ProviderStatus.Fatal);
                     return new ChildProviderStatus { ProviderName = rp.Name, Error = ex };
                 }
-            });
+            }).ToList();
 
+            await this.WaitForEventListenersAsync(cancellationToken).ConfigureAwait(false);
             var results = await Task.WhenAll(shutdownTasks).ConfigureAwait(false);
             var failures = results.Where(r => r.Error != null).ToList();
 
