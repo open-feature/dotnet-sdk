@@ -40,7 +40,7 @@ jobs:
       # Keep globbing on non-Windows runners (works today)
       - name: Upload coverage to Codecov (non-Windows)
         if: runner.os != 'Windows'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           name: Code Coverage for ${{ matrix.os }}
           files: "**/TestResults/**/coverage.opencover.*.xml"
@@ -65,7 +65,7 @@ jobs:
 
       - name: Upload coverage to Codecov (Windows)
         if: runner.os == 'Windows'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           name: Code Coverage for ${{ matrix.os }}
           files: ${{ env.CODECOV_FILES }}
