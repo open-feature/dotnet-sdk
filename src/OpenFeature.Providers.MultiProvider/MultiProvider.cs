@@ -74,6 +74,15 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
     /// <inheritdoc/>
     public override Metadata GetMetadata() => this._metadata;
 
+    /// <summary>
+    /// Reports whether any of the underlying providers is domain-scoped.
+    /// </summary>
+    /// <remarks>
+    /// All underlying providers are initialized with the domain of the MultiProvider. If one of them can serve
+    /// only a single domain, the MultiProvider can serve only a single domain too.
+    /// </remarks>
+    public override bool IsDomainScoped => this._registeredProviders.Any(rp => rp.Provider.IsDomainScoped);
+
     /// <inheritdoc/>
     internal override ProviderStatus Status
     {

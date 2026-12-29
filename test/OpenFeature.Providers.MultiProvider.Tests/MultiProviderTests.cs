@@ -192,15 +192,56 @@ public class MultiProviderClassTests
         await this._mockProvider2.Received(1).InitializeAsync(this._evaluationContext, "my-domain", Arg.Any<CancellationToken>());
     }
 
-    [Fact]
-    public void IsDomainScoped_IsFalse()
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    public void IsDomainScoped_IsTrueWhenAnyProviderIsDomainScoped(bool provider1Scoped, bool provider2Scoped, bool expected)
     {
         // Arrange
-        var providerEntries = new List<ProviderEntry> { new(this._mockProvider1, Provider1Name) };
+        this._mockProvider1.IsDomainScoped.Returns(provider1Scoped);
+        this._mockProvider2.IsDomainScoped.Returns(provider2Scoped);
+        var providerEntries = new List<ProviderEntry>
+        {
+            new(this._mockProvider1, Provider1Name),
+            new(this._mockProvider2, Provider2Name)
+        };
         var multiProvider = new MultiProvider(providerEntries, this._mockStrategy);
 
         // Act & Assert
-        Assert.False(multiProvider.IsDomainScoped);
+        Assert.Equal(expected, multiProvider.IsDomainScoped);
+    }
+
+    [Fact]
+    public void IsDomainScoped_WithNestedMultiProvider_IsTrueWhenInnerProviderIsDomainScoped()
+    {
+        // Arrange
+        this._mockProvider1.IsDomainScoped.Returns(true);
+        var inner = new MultiProvider([new ProviderEntry(this._mockProvider1, Provider1Name)], this._mockStrategy);
+        var outer = new MultiProvider([new ProviderEntry(inner, "inner")], this._mockStrategy);
+
+        // Act & Assert
+        Assert.True(outer.IsDomainScoped);
+    }
+
+    [Fact]
+    public async Task SetProviderAsync_WithDomainScopedProvider_RejectsSecondDomain()
+    {
+        // Arrange
+        this._mockProvider1.IsDomainScoped.Returns(true);
+        var multiProvider = new MultiProvider([new ProviderEntry(this._mockProvider1, Provider1Name)], this._mockStrategy);
+        var api = new Api();
+        await api.SetProviderAsync("domain-a", multiProvider, TestContext.Current.CancellationToken);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            api.SetProviderAsync("domain-b", multiProvider, TestContext.Current.CancellationToken));
+        Assert.Equal("domain-a", multiProvider.BoundDomain);
+        await this._mockProvider1.Received(1).InitializeAsync(Arg.Any<EvaluationContext>(), "domain-a", Arg.Any<CancellationToken>());
+        await this._mockProvider1.DidNotReceive().InitializeAsync(Arg.Any<EvaluationContext>(), "domain-b", Arg.Any<CancellationToken>());
+
+        await api.ShutdownAsync();
     }
 
     [Fact]
