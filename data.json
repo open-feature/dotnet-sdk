@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1798514393113,
+  "lastUpdated": 1798545559938,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -24286,6 +24286,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "69bd20f8f1f29aad068899d47d32feb01fe48f63",
+          "message": "feat: target net472 instead of net462 (.NET Framework 4.6.2 end of support) (#877)\n\n* build: raise minimum .NET Framework target to net472\n\n- Replace net462 with net472 in TargetFrameworks and conditional package references\n- Drop System.ValueTuple package reference, which is not needed on net472\n- Update .NET Framework requirements in README and CONTRIBUTING to 4.7.2+\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* Fix CI\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* test: correct obsolete net462 comment in cancellation test\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>",
+          "timestamp": "2026-12-29T11:52:39Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/69bd20f8f1f29aad068899d47d32feb01fe48f63"
+        },
+        "date": 1798545559938,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9497.501098632812,
+            "unit": "ns",
+            "range": "± 19.935478239016007",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9514.533269609723,
+            "unit": "ns",
+            "range": "± 16.904694420903134",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9686.813856942314,
+            "unit": "ns",
+            "range": "± 39.68964332772554",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9703.587428166316,
+            "unit": "ns",
+            "range": "± 26.269828859470827",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9731.671328735352,
+            "unit": "ns",
+            "range": "± 45.18283717634451",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9732.899690900531,
+            "unit": "ns",
+            "range": "± 27.218031106972553",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9613.063922588643,
+            "unit": "ns",
+            "range": "± 13.181824305758987",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9829.667033604213,
+            "unit": "ns",
+            "range": "± 72.31696207589293",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9474.327026367188,
+            "unit": "ns",
+            "range": "± 11.178858522087225",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9757.028073120116,
+            "unit": "ns",
+            "range": "± 72.64998762790782",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9587.77881186349,
+            "unit": "ns",
+            "range": "± 17.21356659588061",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9775.809114728656,
+            "unit": "ns",
+            "range": "± 21.39561896956039",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9654.384580339703,
+            "unit": "ns",
+            "range": "± 36.16043080780185",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9701.799777439663,
+            "unit": "ns",
+            "range": "± 17.358376993347647",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9736.004293588492,
+            "unit": "ns",
+            "range": "± 65.31145163476043",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -26835,6 +26970,57 @@
             "value": 6403.406228129069,
             "unit": "ns",
             "range": "± 25.319020845332428",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "askpt"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "69bd20f8f1f29aad068899d47d32feb01fe48f63",
+          "message": "feat: target net472 instead of net462 (.NET Framework 4.6.2 end of support) (#877)\n\n* build: raise minimum .NET Framework target to net472\n\n- Replace net462 with net472 in TargetFrameworks and conditional package references\n- Drop System.ValueTuple package reference, which is not needed on net472\n- Update .NET Framework requirements in README and CONTRIBUTING to 4.7.2+\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* Fix CI\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n* test: correct obsolete net462 comment in cancellation test\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>\n\n---------\n\nSigned-off-by: André Silva <2493377+askpt@users.noreply.github.com>",
+          "timestamp": "2026-12-29T11:52:39Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/69bd20f8f1f29aad068899d47d32feb01fe48f63"
+        },
+        "date": 1798545559938,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 721.1038536344256,
+            "unit": "ns",
+            "range": "± 5.959860390757975",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 1783.4815045765467,
+            "unit": "ns",
+            "range": "± 7.015084435044911",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 7233.765923055013,
+            "unit": "ns",
+            "range": "± 24.371881454069424",
             "bytesAllocated": 4008
           }
         ]
