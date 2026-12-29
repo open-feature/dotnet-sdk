@@ -31,7 +31,6 @@
       Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="System.Text.Json" Version="8.0.5" />
     <PackageVersion Include="System.Threading.Channels" Version="$(MicrosoftExtensionsVersion)" />
-    <PackageVersion Include="System.ValueTuple" Version="4.6.1" />
   </ItemGroup>
 
   <ItemGroup Label="test">

@@ -29,7 +29,7 @@
 ### Requirements
 
 -   .NET 8+
--   .NET Framework 4.6.2+
+-   .NET Framework 4.7.2+
 
 Note that the packages will aim to support all current .NET versions. Refer to the currently supported versions [.NET](https://dotnet.microsoft.com/download/dotnet) and [.NET Framework](https://dotnet.microsoft.com/download/dotnet-framework) excluding .NET Framework 3.5
 

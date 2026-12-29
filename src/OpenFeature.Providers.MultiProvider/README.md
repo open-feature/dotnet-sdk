@@ -330,7 +330,7 @@ await Api.Instance.SetProviderAsync(multiProvider);
 ## Requirements
 
 - .NET 8+
-- .NET Framework 4.6.2+
+- .NET Framework 4.7.2+
 - .NET Standard 2.0+
 
 ## Contributing
