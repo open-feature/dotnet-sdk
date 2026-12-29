@@ -99,7 +99,7 @@ featureBuilder
     });
 ```
 
-If any of the underlying providers is domain-scoped (`IsDomainScoped` returns `true`), the MultiProvider is domain-scoped too. You can then register that MultiProvider instance for one domain only. Use a separate instance, with separate underlying providers, for each domain.
+If any of the underlying providers is domain-scoped (`IsDomainScoped` returns `true`), the MultiProvider is domain-scoped too. You can then register that MultiProvider instance for one domain only. Its domain-scoped underlying providers are bound to the same domain. Use a separate instance, with separate underlying providers, for each domain.
 
 ### Basic Setup
 

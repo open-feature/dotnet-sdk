@@ -245,6 +245,60 @@ public class MultiProviderClassTests
     }
 
     [Fact]
+    public async Task SetProviderAsync_WithDomainScopedProviderSharedByTwoMultiProviders_RejectsSecondDomain()
+    {
+        // Arrange
+        var shared = new DomainScopedTestProvider("shared");
+        var other = new DomainScopedTestProvider("other");
+        var first = new MultiProvider([new ProviderEntry(shared)]);
+        var second = new MultiProvider([new ProviderEntry(other), new ProviderEntry(new MultiProvider([new ProviderEntry(shared)]), "nested")]);
+        var api = new Api();
+        await api.SetProviderAsync("domain-a", first, TestContext.Current.CancellationToken);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            api.SetProviderAsync("domain-b", second, TestContext.Current.CancellationToken));
+        Assert.Equal(["domain-a"], shared.Domains);
+
+        // The rejection binds nothing, so the other instances can still be used for any domain.
+        Assert.False(second.IsDomainBound);
+        Assert.False(other.IsDomainBound);
+        await api.SetProviderAsync("domain-c", other, TestContext.Current.CancellationToken);
+
+        await api.ShutdownAsync();
+    }
+
+    [Fact]
+    public async Task SetProviderAsync_WithDomainScopedProviderAlsoRegisteredDirectly_RejectsSecondDomain()
+    {
+        // Arrange
+        var shared = new DomainScopedTestProvider("shared");
+        var multiProvider = new MultiProvider([new ProviderEntry(shared)]);
+        var api = new Api();
+        await api.SetProviderAsync("domain-a", multiProvider, TestContext.Current.CancellationToken);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            api.SetProviderAsync("domain-b", shared, TestContext.Current.CancellationToken));
+        Assert.Equal("domain-a", shared.BoundDomain);
+
+        await api.ShutdownAsync();
+    }
+
+    private sealed class DomainScopedTestProvider(string name) : Utils.TestProvider(name)
+    {
+        public List<string?> Domains { get; } = [];
+
+        public override bool IsDomainScoped => true;
+
+        public override Task InitializeAsync(EvaluationContext context, string? domain, CancellationToken cancellationToken = default)
+        {
+            this.Domains.Add(domain);
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
     public async Task InitializeAsync_WithSomeFailingProviders_ThrowsAggregateException()
     {
         // Arrange

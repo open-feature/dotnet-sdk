@@ -64,7 +64,7 @@ public sealed class Api : IEventBus
     /// <returns>A <see cref="Task"/> that completes once Provider initialization is complete.</returns>
     public async Task SetProviderAsync(FeatureProvider featureProvider, CancellationToken cancellationToken)
     {
-        this.ValidateProviderBinding(featureProvider, null);
+        this.BindProvider(featureProvider, null);
         this._eventExecutor.RegisterDefaultFeatureProvider(featureProvider);
         await this._repository.SetProviderAsync(featureProvider, this.GetContext(), this.AfterInitializationAsync, this.AfterErrorAsync, cancellationToken)
             .ConfigureAwait(false);
@@ -106,7 +106,7 @@ public sealed class Api : IEventBus
         {
             throw new ArgumentNullException(nameof(domain));
         }
-        this.ValidateProviderBinding(featureProvider, domain);
+        this.BindProvider(featureProvider, domain);
         this._eventExecutor.RegisterClientFeatureProvider(domain, featureProvider);
         await this._repository.SetProviderAsync(domain, featureProvider, this.GetContext(), this.AfterInitializationAsync, this.AfterErrorAsync, cancellationToken)
             .ConfigureAwait(false);
@@ -427,25 +427,26 @@ public sealed class Api : IEventBus
     }
 
     /// <summary>
-    /// Makes sure that the given provider can be bound to this API instance under the given domain.
+    /// Binds the given provider to this API instance and, if it is domain-scoped, to the given domain.
     /// </summary>
     /// <remarks>
-    /// The domain check does not record the binding. If the check fails, no state changes.
-    /// <see cref="ProviderRepository"/> records the binding when it installs the provider, under its write
-    /// lock. That is the final decision.
+    /// Call this method before any other state changes, so that a rejected registration has no effect.
+    /// The domain is bound first: a rejected domain must not leave this API instance as the owner.
     /// </remarks>
-    /// <param name="featureProvider">The provider to check.</param>
+    /// <param name="featureProvider">The provider to bind.</param>
     /// <param name="domain">The domain the provider is being bound to, or <c>null</c> for the default provider.</param>
     /// <exception cref="InvalidOperationException">
     /// The provider is already bound to a different API instance, or the provider is domain-scoped and is
     /// already bound to a different domain.
     /// </exception>
     /// <seealso href="https://openfeature.dev/specification/sections/flag-evaluation#condition-118">Specification 1.1.8.1</seealso>
-    private void ValidateProviderBinding(FeatureProvider featureProvider, string? domain)
+    private void BindProvider(FeatureProvider featureProvider, string? domain)
     {
-        if (featureProvider.IsDomainScoped && !featureProvider.CanBindDomain(domain))
+        if (featureProvider.IsDomainScoped && !featureProvider.TryBindDomain(domain))
         {
-            throw new InvalidOperationException(ProviderRepository.DomainScopedBindingError);
+            throw new InvalidOperationException(
+                "A domain-scoped provider instance cannot be bound to more than one domain. " +
+                "Use a separate provider instance for each domain.");
         }
 
         if (!featureProvider.TryBindApiInstance(this))

@@ -124,94 +124,87 @@ public class DomainScopedProviderTests : ClearOpenFeatureInstanceFixture
 
     [Fact]
     [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
-    public async Task Domain_Scoped_Provider_Can_Be_Bound_To_A_New_Domain_After_It_Is_Replaced()
+    public async Task Domain_Scoped_Provider_Stays_Bound_To_Its_Domain_After_It_Is_Replaced()
     {
         var provider = new DomainRecordingProvider { DomainScoped = true };
 
         await Api.Instance.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
         await Api.Instance.SetProviderAsync("domain-a", new DomainRecordingProvider(), TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, provider.ShutdownCount);
+        // The instance was initialized for domain-a, so it can never serve another domain.
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Api.Instance.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken));
+        Assert.Equal("domain-a", provider.BoundDomain);
+        Assert.NotSame(provider, Api.Instance.GetProvider("domain-b"));
 
-        // Releasing the provider clears its binding, so the instance is free to back a different domain.
-        await Api.Instance.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken);
-
-        Assert.Same(provider, Api.Instance.GetProvider("domain-b"));
-
-        // The instance is bound to the new domain, but it is not initialized again. Initialization state lives
-        // on the instance, so the domain it was initialized with is still the first one.
-        Assert.Equal(1, provider.InitializeCount);
-        Assert.Equal("domain-a", provider.LastDomain);
+        await Api.Instance.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
+        Assert.Same(provider, Api.Instance.GetProvider("domain-a"));
     }
 
     [Fact]
     [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
-    public async Task Domain_Scoped_Provider_Can_Be_Bound_To_A_New_Domain_After_Api_Shutdown()
+    public async Task Domain_Scoped_Provider_Stays_Bound_To_Its_Domain_After_Api_Shutdown()
     {
         var provider = new DomainRecordingProvider { DomainScoped = true };
 
         await Api.Instance.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
         await Api.Instance.ShutdownAsync();
 
-        await Api.Instance.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken);
-
-        Assert.Same(provider, Api.Instance.GetProvider("domain-b"));
-
-        // The instance is bound to the new domain, but it is not initialized again. Initialization state lives
-        // on the instance, so the domain it was initialized with is still the first one.
-        Assert.Equal(1, provider.InitializeCount);
-        Assert.Equal("domain-a", provider.LastDomain);
-    }
-
-    [Fact]
-    [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
-    public async Task Repository_Establishes_The_Domain_Binding_As_It_Installs_A_Provider()
-    {
-        var repository = new ProviderRepository();
-        var provider = new DomainRecordingProvider { DomainScoped = true };
-        var context = new EvaluationContextBuilder().Build();
-
-        await repository.SetProviderAsync("domain-a", provider, context, cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.False(provider.TryBindDomain("domain-b"));
-        Assert.True(provider.TryBindDomain("domain-a"));
-    }
-
-    [Fact]
-    [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
-    public async Task Repository_Rejects_A_Domain_Scoped_Provider_Bound_After_The_Api_Validated_It()
-    {
-        // The Api's check is advisory and not atomic with the install, so the repository has to make the
-        // decision itself. Binding the instance elsewhere first stands in for a concurrent registration
-        // slipping in between the two.
-        var repository = new ProviderRepository();
-        var incumbent = new DomainRecordingProvider();
-        var provider = new DomainRecordingProvider { DomainScoped = true };
-        var context = new EvaluationContextBuilder().Build();
-
-        await repository.SetProviderAsync("domain-a", incumbent, context, cancellationToken: TestContext.Current.CancellationToken);
-        Assert.True(provider.TryBindDomain("domain-b"));
-
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            repository.SetProviderAsync("domain-a", provider, context, cancellationToken: TestContext.Current.CancellationToken));
-
-        // The rejection leaves the existing registration and the existing binding intact.
-        Assert.Same(incumbent, repository.GetProvider("domain-a"));
-        Assert.Empty(provider.Domains);
-        Assert.True(provider.TryBindDomain("domain-b"));
+            Api.Instance.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken));
+        Assert.Equal("domain-a", provider.BoundDomain);
     }
 
     [Fact]
-    public async Task Repository_Does_Not_Bind_A_Provider_That_Is_Not_Domain_Scoped()
+    [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
+    public async Task Concurrent_Registrations_Bind_One_Domain_And_Leave_The_Other_Untouched()
     {
-        var repository = new ProviderRepository();
+        for (var i = 0; i < 500; i++)
+        {
+            var api = new Api();
+            var incumbents = new Dictionary<string, FeatureProvider>
+            {
+                ["domain-a"] = new DomainRecordingProvider(),
+                ["domain-b"] = new DomainRecordingProvider()
+            };
+            foreach (var incumbent in incumbents)
+            {
+                await api.SetProviderAsync(incumbent.Key, incumbent.Value, TestContext.Current.CancellationToken);
+            }
+
+            var provider = new DomainRecordingProvider { DomainScoped = true };
+            using var barrier = new Barrier(2);
+            var rejected = await Task.WhenAll(incumbents.Keys.Select(domain => Task.Run(async () =>
+            {
+                barrier.SignalAndWait(TestContext.Current.CancellationToken);
+                try
+                {
+                    await api.SetProviderAsync(domain, provider, TestContext.Current.CancellationToken);
+                    return null;
+                }
+                catch (InvalidOperationException)
+                {
+                    return domain;
+                }
+            }, TestContext.Current.CancellationToken)));
+
+            var loser = Assert.Single(rejected, domain => domain != null)!;
+            Assert.Same(incumbents[loser], api.GetProvider(loser));
+
+            // The rejected registration must not stop the events of the provider that stays in place.
+            Assert.False(incumbents[loser].GetEventChannel().Reader.Completion.IsCompleted);
+        }
+    }
+
+    [Fact]
+    public async Task Provider_That_Is_Not_Domain_Scoped_Is_Not_Bound()
+    {
         var provider = new DomainRecordingProvider();
-        var context = new EvaluationContextBuilder().Build();
 
-        await repository.SetProviderAsync("domain-a", provider, context, cancellationToken: TestContext.Current.CancellationToken);
+        await Api.Instance.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
 
-        // Nothing was recorded, so the instance remains free to back other domains.
-        Assert.True(provider.TryBindDomain("domain-b"));
+        Assert.False(provider.IsDomainBound);
+        Assert.Null(provider.BoundDomain);
     }
 
     [Fact]
@@ -228,10 +221,11 @@ public class DomainScopedProviderTests : ClearOpenFeatureInstanceFixture
 
     [Fact]
     [Specification("1.1.8.1", "The `provider mutator` MUST NOT bind a `domain-scoped` provider instance to more than one `domain`, rejecting any attempt to bind an already-bound instance to an additional `domain`.")]
-    public async Task Domain_Scoped_Provider_Can_Move_To_Another_Api_Only_After_The_First_Api_Releases_It()
+    public async Task Domain_Scoped_Provider_Can_Move_To_Another_Api_Only_For_The_Same_Domain()
     {
         var first = new Api();
         var second = new Api();
+        var third = new Api();
         var provider = new DomainRecordingProvider { DomainScoped = true };
 
         await first.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
@@ -240,15 +234,17 @@ public class DomainScopedProviderTests : ClearOpenFeatureInstanceFixture
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             second.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken));
 
-        // A full release clears both the domain binding and the API ownership.
+        // Shutdown releases the API ownership, but not the domain.
         await first.ShutdownAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            second.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken));
 
-        await second.SetProviderAsync("domain-b", provider, TestContext.Current.CancellationToken);
-
-        Assert.Same(provider, second.GetProvider("domain-b"));
-        Assert.False(provider.TryBindDomain("domain-c"));
+        // The rejected registration must not leave the second Api as the owner.
+        await third.SetProviderAsync("domain-a", provider, TestContext.Current.CancellationToken);
+        Assert.Same(provider, third.GetProvider("domain-a"));
 
         await second.ShutdownAsync();
+        await third.ShutdownAsync();
     }
 
     private class DomainRecordingProvider : FeatureProvider

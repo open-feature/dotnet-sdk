@@ -81,7 +81,24 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
     /// All underlying providers are initialized with the domain of the MultiProvider. If one of them can serve
     /// only a single domain, the MultiProvider can serve only a single domain too.
     /// </remarks>
-    public override bool IsDomainScoped => this._registeredProviders.Any(rp => rp.Provider.IsDomainScoped);
+    public override bool IsDomainScoped => this.DomainScopedProviders.Any();
+
+    private IEnumerable<FeatureProvider> DomainScopedProviders =>
+        this._registeredProviders.Select(rp => rp.Provider).Where(p => p.IsDomainScoped);
+
+    /// <inheritdoc/>
+    internal override bool IsBoundToOtherDomain(string? domain) =>
+        base.IsBoundToOtherDomain(domain) || this.DomainScopedProviders.Any(p => p.IsBoundToOtherDomain(domain));
+
+    /// <inheritdoc/>
+    internal override void BindDomain(string? domain)
+    {
+        base.BindDomain(domain);
+        foreach (var provider in this.DomainScopedProviders)
+        {
+            provider.BindDomain(domain);
+        }
+    }
 
     /// <inheritdoc/>
     internal override ProviderStatus Status

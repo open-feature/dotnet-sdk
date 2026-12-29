@@ -104,7 +104,9 @@ public abstract class FeatureProvider
     /// </summary>
     private Api? _boundApiInstance;
 
-    private readonly object _domainBindingLock = new();
+    // Shared by all providers, so that a provider that wraps others can bind all of them or none.
+    // Binding happens only at registration, so contention is not a concern.
+    private static readonly object _domainBindingLock = new();
     private bool _isDomainBound;
     private string? _boundDomain;
 
@@ -133,54 +135,41 @@ public abstract class FeatureProvider
     /// Binds this provider to the given domain, or to the default provider when <paramref name="domain"/> is <c>null</c>.
     /// </summary>
     /// <remarks>
-    /// A provider that is not bound has <see cref="IsDomainBound"/> set to <c>false</c>. A provider bound as the
-    /// default has <see cref="IsDomainBound"/> set to <c>true</c> and a <see cref="BoundDomain"/> of <c>null</c>.
+    /// The binding is permanent. The provider is initialized for this domain, so it can never serve another one,
+    /// not even after it is replaced or shut down. If this method returns <c>false</c>, nothing is bound.
     /// </remarks>
     /// <param name="domain">The domain to bind to, or <c>null</c> for the default provider.</param>
     /// <returns><c>true</c> if the provider is now bound to <paramref name="domain"/>, or was already bound to it.
     /// <c>false</c> if the provider is already bound to a different domain.</returns>
     internal bool TryBindDomain(string? domain)
     {
-        lock (this._domainBindingLock)
+        lock (_domainBindingLock)
         {
-            if (!this._isDomainBound)
+            if (this.IsBoundToOtherDomain(domain))
             {
-                this._isDomainBound = true;
-                this._boundDomain = domain;
-                return true;
+                return false;
             }
 
-            return string.Equals(this._boundDomain, domain, StringComparison.Ordinal);
+            this.BindDomain(domain);
+            return true;
         }
     }
 
     /// <summary>
-    /// Reports whether this provider can be bound to the given domain. This method does not record a binding.
+    /// Reports whether this provider, or any provider it wraps, is bound to a domain other than <paramref name="domain"/>.
+    /// Only <see cref="TryBindDomain"/> calls this method, under the binding lock.
     /// </summary>
-    /// <remarks>
-    /// Use this method to reject a registration before any state changes. Only <see cref="TryBindDomain"/>
-    /// records the binding, and only its result is final.
-    /// </remarks>
-    /// <param name="domain">The domain to test, or <c>null</c> for the default provider.</param>
-    /// <returns><c>true</c> if the provider is unbound or already bound to <paramref name="domain"/>.</returns>
-    internal bool CanBindDomain(string? domain)
-    {
-        lock (this._domainBindingLock)
-        {
-            return !this._isDomainBound || string.Equals(this._boundDomain, domain, StringComparison.Ordinal);
-        }
-    }
+    internal virtual bool IsBoundToOtherDomain(string? domain) =>
+        this._isDomainBound && !string.Equals(this._boundDomain, domain, StringComparison.Ordinal);
 
     /// <summary>
-    /// Clears the domain binding. The provider can then be bound to another domain.
+    /// Records the binding for this provider and any provider it wraps.
+    /// Only <see cref="TryBindDomain"/> calls this method, under the binding lock.
     /// </summary>
-    internal void UnbindDomain()
+    internal virtual void BindDomain(string? domain)
     {
-        lock (this._domainBindingLock)
-        {
-            this._isDomainBound = false;
-            this._boundDomain = null;
-        }
+        this._isDomainBound = true;
+        this._boundDomain = domain;
     }
 
     /// <summary>
@@ -192,7 +181,7 @@ public abstract class FeatureProvider
     /// Most providers keep no state per domain, and one instance can serve several domains. A provider that
     /// stores or caches data per domain can return <c>true</c>. The API then binds the instance to one domain
     /// at most. The domain passed to <see cref="InitializeAsync(EvaluationContext, string?, CancellationToken)"/>
-    /// is the only domain the instance serves while that registration lasts.
+    /// is the only domain the instance ever serves, even after it is replaced or shut down.
     /// </para>
     /// <para>
     /// If you bind a domain-scoped instance to a second domain, the API throws an
@@ -207,17 +196,17 @@ public abstract class FeatureProvider
     public virtual bool IsDomainScoped => false;
 
     /// <summary>
-    /// Gets whether this provider is currently bound to a domain or to the default provider.
+    /// Gets whether this provider is bound to a domain or to the default provider.
     /// </summary>
     /// <remarks>
-    /// Only domain-scoped providers are bound. A provider bound as the default has a <see cref="BoundDomain"/> of
+    /// Only domain-scoped providers are bound, and the binding is permanent. A provider bound as the default has a <see cref="BoundDomain"/> of
     /// <c>null</c>; an unbound provider also has a <see cref="BoundDomain"/> of <c>null</c>.
     /// </remarks>
     public bool IsDomainBound
     {
         get
         {
-            lock (this._domainBindingLock)
+            lock (_domainBindingLock)
             {
                 return this._isDomainBound;
             }
@@ -234,7 +223,7 @@ public abstract class FeatureProvider
     {
         get
         {
-            lock (this._domainBindingLock)
+            lock (_domainBindingLock)
             {
                 return this._boundDomain;
             }
@@ -290,7 +279,7 @@ public abstract class FeatureProvider
     /// domain or under a new one, the SDK does not initialize it a second time. The domain passed is the
     /// domain that the instance was first registered under. A provider that keeps state per domain must
     /// override <see cref="IsDomainScoped"/> to return <c>true</c>. The SDK then binds the instance to one
-    /// domain at most while it is registered.
+    /// domain for its whole lifetime.
     /// </para>
     /// </remarks>
     /// <seealso href="https://openfeature.dev/specification/sections/providers#requirement-241">Specification 2.4.1</seealso>

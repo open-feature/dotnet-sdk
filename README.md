@@ -276,7 +276,8 @@ public class CachedProvider : FeatureProvider
 ```
 
 Registering a domain-scoped provider instance for a second domain throws an `InvalidOperationException`
-and leaves the existing registration untouched. Use a separate instance per domain instead.
+and leaves the existing registration untouched. The binding is permanent: it also applies after the provider
+is replaced or the API is shut down. Use a separate instance per domain instead.
 
 ### Eventing
 
