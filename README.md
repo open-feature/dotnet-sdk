@@ -263,10 +263,14 @@ public class CachedProvider : FeatureProvider
 }
 ```
 
-A single provider instance can back several domains. It is initialized once, with the domain it was first
-registered under; registering the same instance again does not initialize it a second time. A provider that
-keeps state that cannot be shared across domains — a persistent cache, for example — can declare itself
-domain-scoped, which restricts the instance to a single domain:
+A single provider instance can back several domains. When it is registered directly, it is initialized once,
+with the domain it was first registered under; registering the same instance again does not initialize it a
+second time. A `MultiProvider` initializes its underlying providers itself, so an instance that is also
+registered directly, or that is shared by several `MultiProvider` instances, can be initialized more than once,
+and with different domains.
+
+A provider that keeps state that cannot be shared across domains — a persistent cache, for example — can declare
+itself domain-scoped, which restricts the instance to a single domain:
 
 ```csharp
 public class CachedProvider : FeatureProvider

@@ -285,6 +285,76 @@ public class MultiProviderClassTests
         await api.ShutdownAsync();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SetProviderAsync_WithProviderSharedByNestedMultiProviders_VisitsItOncePerMultiProvider(bool isDomainScoped)
+    {
+        // Arrange: each level wraps the previous level twice, so the paths to the shared provider double per level.
+        const int levels = 10;
+        var shared = new CountingTestProvider("shared", isDomainScoped);
+        var multiProviders = new List<MultiProvider>();
+        FeatureProvider current = shared;
+        for (var level = 0; level < levels; level++)
+        {
+            var left = new MultiProvider([new ProviderEntry(current, "child")]);
+            var right = new MultiProvider([new ProviderEntry(current, "child")]);
+            current = new MultiProvider([new ProviderEntry(left, "left"), new ProviderEntry(right, "right")]);
+            multiProviders.AddRange([left, right, (MultiProvider)current]);
+        }
+
+        // Act
+        var api = new Api();
+        await api.SetProviderAsync("domain-a", current, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.InRange(shared.IsDomainScopedReads, 1, 5 * multiProviders.Count);
+        Assert.Equal(isDomainScoped, shared.IsDomainBound);
+        Assert.All(multiProviders, p => Assert.Equal(isDomainScoped ? "domain-a" : null, p.BoundDomain));
+
+        await api.ShutdownAsync();
+    }
+
+    [Fact]
+    public async Task SetProviderAsync_WithUnscopedProviderAlsoRegisteredDirectly_InitializesItAgain()
+    {
+        // Arrange
+        var shared = new CountingTestProvider("shared", isDomainScoped: false);
+        var multiProvider = new MultiProvider([new ProviderEntry(shared, "shared")]);
+        var api = new Api();
+
+        // Act
+        await api.SetProviderAsync("domain-a", shared, TestContext.Current.CancellationToken);
+        await api.SetProviderAsync("domain-b", multiProvider, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(["domain-a", "domain-b"], shared.Domains);
+
+        await api.ShutdownAsync();
+    }
+
+    private sealed class CountingTestProvider(string name, bool isDomainScoped) : Utils.TestProvider(name)
+    {
+        public int IsDomainScopedReads { get; private set; }
+
+        public List<string?> Domains { get; } = [];
+
+        public override bool IsDomainScoped
+        {
+            get
+            {
+                this.IsDomainScopedReads++;
+                return isDomainScoped;
+            }
+        }
+
+        public override Task InitializeAsync(EvaluationContext context, string? domain, CancellationToken cancellationToken = default)
+        {
+            this.Domains.Add(domain);
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class DomainScopedTestProvider(string name) : Utils.TestProvider(name)
     {
         public List<string?> Domains { get; } = [];

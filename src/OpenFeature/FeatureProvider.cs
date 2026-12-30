@@ -275,11 +275,18 @@ public abstract class FeatureProvider
     /// that overload works without changes.
     /// </para>
     /// <para>
-    /// The SDK initializes a provider instance once. If the same instance is registered again, under the same
-    /// domain or under a new one, the SDK does not initialize it a second time. The domain passed is the
-    /// domain that the instance was first registered under. A provider that keeps state per domain must
-    /// override <see cref="IsDomainScoped"/> to return <c>true</c>. The SDK then binds the instance to one
-    /// domain for its whole lifetime.
+    /// The SDK initializes a directly registered provider instance once. If the same instance is registered
+    /// again, under the same domain or under a new one, the SDK does not initialize it a second time. The domain
+    /// passed is the domain that the instance was first registered under.
+    /// </para>
+    /// <para>
+    /// A provider that wraps other providers, such as the MultiProvider, initializes them itself. An instance that
+    /// is also registered directly, or that is shared by several wrappers, can be initialized more than once, and
+    /// with different domains.
+    /// </para>
+    /// <para>
+    /// A provider that keeps state per domain must override <see cref="IsDomainScoped"/> to return <c>true</c>.
+    /// The SDK then binds the instance to one domain for its whole lifetime.
     /// </para>
     /// </remarks>
     /// <seealso href="https://openfeature.dev/specification/sections/providers#requirement-241">Specification 2.4.1</seealso>

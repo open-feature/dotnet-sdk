@@ -24,6 +24,10 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 {
     private readonly BaseEvaluationStrategy _evaluationStrategy;
     private readonly IReadOnlyList<RegisteredProvider> _registeredProviders;
+
+    // Every provider below this one, at any depth. Nested MultiProviders can share a provider, so each instance is
+    // listed once. This keeps the domain checks from walking every path to a shared provider.
+    private readonly FeatureProvider[] _descendants;
     private readonly Metadata _metadata;
 
     private readonly SemaphoreSlim _initializationSemaphore = new(1, 1);
@@ -60,6 +64,10 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
         this._evaluationStrategy = evaluationStrategy ?? new FirstMatchStrategy();
         this._registeredProviders = RegisterProviders(entries);
+        this._descendants = this._registeredProviders
+            .SelectMany(rp => rp.Provider is MultiProvider nested ? [nested, .. nested._descendants] : new[] { rp.Provider })
+            .Distinct()
+            .ToArray();
 
         // Create aggregate metadata
         this._metadata = new Metadata(MultiProviderConstants.ProviderName);
@@ -83,8 +91,9 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
     /// </remarks>
     public override bool IsDomainScoped => this.DomainScopedProviders.Any();
 
+    // A nested MultiProvider is only as domain-scoped as its own descendants, which are listed here too.
     private IEnumerable<FeatureProvider> DomainScopedProviders =>
-        this._registeredProviders.Select(rp => rp.Provider).Where(p => p.IsDomainScoped);
+        this._descendants.Where(p => p is not MultiProvider && p.IsDomainScoped);
 
     /// <inheritdoc/>
     internal override bool IsBoundToOtherDomain(string? domain) =>
@@ -93,12 +102,19 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
     /// <inheritdoc/>
     internal override void BindDomain(string? domain)
     {
-        base.BindDomain(domain);
+        this.BindSelf(domain);
         foreach (var provider in this.DomainScopedProviders)
         {
             provider.BindDomain(domain);
         }
+
+        foreach (var nested in this._descendants.OfType<MultiProvider>().Where(p => p.IsDomainScoped))
+        {
+            nested.BindSelf(domain);
+        }
     }
+
+    private void BindSelf(string? domain) => base.BindDomain(domain);
 
     /// <inheritdoc/>
     internal override ProviderStatus Status
