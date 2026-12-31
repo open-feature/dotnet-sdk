@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1798687010182,
+  "lastUpdated": 1798717645643,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -24826,6 +24826,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "omarkhan2217"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "4c014950e2626f84e343aa5843a73c3058296425",
+          "message": "fix: pass a cancellation token to the providers on shutdown (#882)\n\n* fix: pass a cancellation token to the providers on shutdown\n\nApi.ShutdownAsync has a new overload with a CancellationToken, and the\nhosting integration passes the host's token to it. All providers are\ncalled before the SDK waits for them, and canceling the token ends the\nwait, also for a provider that ignores it. MultiProvider calls its\nproviders even if the token is already canceled.\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n* fix: call the providers before waiting for the event listeners\n\nMultiProvider waited for its event listeners first. If the token was\ncanceled during that wait, ShutdownAsync of the API could return before the\nproviders were called, and disposing the MultiProvider then skipped them.\nA late event can also no longer overwrite the status after the shutdown.\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n* fix: ignore late events of the providers after a shutdown\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n---------\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>",
+          "timestamp": "2026-12-31T11:40:44Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/4c014950e2626f84e343aa5843a73c3058296425"
+        },
+        "date": 1798717645643,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V45",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5167.903097299429,
+            "unit": "ns",
+            "range": "± 45.107351008078936",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5109.340836116246,
+            "unit": "ns",
+            "range": "± 41.807328223868446",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 5158.528772989909,
+            "unit": "ns",
+            "range": "± 43.75790399223231",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5273.699301499587,
+            "unit": "ns",
+            "range": "± 70.17181273670808",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5310.89488801502,
+            "unit": "ns",
+            "range": "± 126.1422877519899",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 5281.242739359538,
+            "unit": "ns",
+            "range": "± 65.54438959968128",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5182.492207118443,
+            "unit": "ns",
+            "range": "± 71.23355568514246",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5122.794710795085,
+            "unit": "ns",
+            "range": "± 83.18923073470405",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 5127.279308573405,
+            "unit": "ns",
+            "range": "± 62.800377072936286",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5231.01975517273,
+            "unit": "ns",
+            "range": "± 117.64304326367763",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5152.51704864502,
+            "unit": "ns",
+            "range": "± 72.55725314802413",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 5245.751940558938,
+            "unit": "ns",
+            "range": "± 101.43533422776655",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5405.624164036342,
+            "unit": "ns",
+            "range": "± 72.39439175236144",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 5176.138268127442,
+            "unit": "ns",
+            "range": "± 134.10927797193716",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 5323.574998121995,
+            "unit": "ns",
+            "range": "± 33.46909946463994",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -27579,6 +27714,57 @@
             "value": 4923.902496337891,
             "unit": "ns",
             "range": "± 18.056913728993948",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "omarkhan2217"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "4c014950e2626f84e343aa5843a73c3058296425",
+          "message": "fix: pass a cancellation token to the providers on shutdown (#882)\n\n* fix: pass a cancellation token to the providers on shutdown\n\nApi.ShutdownAsync has a new overload with a CancellationToken, and the\nhosting integration passes the host's token to it. All providers are\ncalled before the SDK waits for them, and canceling the token ends the\nwait, also for a provider that ignores it. MultiProvider calls its\nproviders even if the token is already canceled.\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n* fix: call the providers before waiting for the event listeners\n\nMultiProvider waited for its event listeners first. If the token was\ncanceled during that wait, ShutdownAsync of the API could return before the\nproviders were called, and disposing the MultiProvider then skipped them.\nA late event can also no longer overwrite the status after the shutdown.\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n* fix: ignore late events of the providers after a shutdown\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>\n\n---------\n\nSigned-off-by: Omar Khan <67383583+omarkhan2217@users.noreply.github.com>",
+          "timestamp": "2026-12-31T11:40:44Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/4c014950e2626f84e343aa5843a73c3058296425"
+        },
+        "date": 1798717645643,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 9V45",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 372.98236870765686,
+            "unit": "ns",
+            "range": "± 11.023635077225698",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 972.8787514613225,
+            "unit": "ns",
+            "range": "± 8.461881623505894",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 4064.592493874686,
+            "unit": "ns",
+            "range": "± 34.41844369524776",
             "bytesAllocated": 4008
           }
         ]
