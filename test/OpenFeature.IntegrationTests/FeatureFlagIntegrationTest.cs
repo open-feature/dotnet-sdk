@@ -176,13 +176,11 @@ public class FeatureFlagIntegrationTest
     public async Task VerifyHandlersAreRegisteredWithServiceProviderAsync()
     {
         // Arrange
-        var logs = string.Empty;
         var handlerLogged = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Action<IServiceCollection> configureServices = services =>
         {
             services.AddFakeLogging(a => a.OutputSink = log =>
             {
-                logs = string.Join('|', logs, log);
                 if (log.Contains("Handler invoked from builder!"))
                 {
                     handlerLogged.TrySetResult(true);
@@ -211,8 +209,7 @@ public class FeatureFlagIntegrationTest
 
         // Assert
         Assert.True(response.IsSuccessStatusCode, "Expected HTTP status code 200 OK.");
-        await handlerLogged.Task.WaitAsync(TestContext.Current.CancellationToken).ConfigureAwait(true);
-        Assert.Contains("Handler invoked from builder!", logs);
+        await handlerLogged.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken).ConfigureAwait(true);
     }
 
     private static async Task<TestServer> CreateServerAsync(ServiceLifetime serviceLifetime,
