@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using OpenFeature.Constant;
 using OpenFeature.Hosting.Providers.Memory;
 using OpenFeature.Model;
 using OpenFeature.Providers.Memory;
@@ -253,5 +254,51 @@ public class FeatureBuilderExtensionsTests
         var featureProvider = provider.GetKeyedService<FeatureProvider>("domain-name");
         Assert.NotNull(featureProvider);
         Assert.IsType<InMemoryProvider>(featureProvider);
+    }
+
+    [Fact]
+    public async Task AddInMemoryProvider_ServesFlagsAfterLifecycleInitialization()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddOpenFeature(featureBuilder => featureBuilder.AddInMemoryProvider(flags =>
+            flags["my-flag"] = new Flag<bool>(new Dictionary<string, bool> { { "on", true }, { "off", false } }, "on")));
+
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        // Act
+        await provider.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        using var scope = provider.CreateScope();
+        var client = scope.ServiceProvider.GetRequiredService<IFeatureClient>();
+        var details = await client.GetBooleanDetailsAsync("my-flag", false, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(details.Value);
+        Assert.Equal(ErrorType.None, details.ErrorType);
+        Assert.Equal("InMemory", provider.GetRequiredService<Api>().GetProviderMetadata()?.Name);
+    }
+
+    [Fact]
+    public async Task AddInMemoryProvider_WithDomain_ServesFlagsAfterLifecycleInitialization()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddOpenFeature(featureBuilder => featureBuilder.AddInMemoryProvider("billing", flags =>
+            flags["my-flag"] = new Flag<bool>(new Dictionary<string, bool> { { "on", true }, { "off", false } }, "on")));
+
+        using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+
+        // Act
+        await provider.GetRequiredService<IFeatureLifecycleManager>().EnsureInitializedAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        using var scope = provider.CreateScope();
+        var client = scope.ServiceProvider.GetRequiredKeyedService<IFeatureClient>("billing");
+        var details = await client.GetBooleanDetailsAsync("my-flag", false, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(details.Value);
+        Assert.Equal(ErrorType.None, details.ErrorType);
+        Assert.Equal("InMemory", provider.GetRequiredService<Api>().GetProviderMetadata("billing")?.Name);
     }
 }
