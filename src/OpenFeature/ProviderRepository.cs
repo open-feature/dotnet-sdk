@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenFeature.Constant;
+using OpenFeature.Extension;
 using OpenFeature.Model;
 
 namespace OpenFeature;
@@ -9,7 +10,7 @@ namespace OpenFeature;
 /// <summary>
 /// This class manages the collection of providers, both default and named, contained by the API.
 /// </summary>
-internal sealed partial class ProviderRepository : IAsyncDisposable
+internal sealed partial class ProviderRepository
 {
     private ILogger _logger = NullLogger<ProviderRepository>.Instance;
 
@@ -29,11 +30,11 @@ internal sealed partial class ProviderRepository : IAsyncDisposable
     /// of that provider under different names.
     private readonly ReaderWriterLockSlim _providersLock = new();
 
-    public async ValueTask DisposeAsync()
+    internal async Task DisposeAsync(CancellationToken cancellationToken)
     {
         using (this._providersLock)
         {
-            await this.ShutdownAsync().ConfigureAwait(false);
+            await this.ShutdownAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
         }
     }
 
@@ -211,8 +212,12 @@ internal sealed partial class ProviderRepository : IAsyncDisposable
     /// The provider is set either to a name or default before the old provider it shut down, so
     /// it would not be meaningful to emit an error.
     /// </para>
+    /// <para>
+    /// With <paramref name="stopWaitingWhenCanceled"/>, a provider that ignores the token is no longer waited for once the token is canceled.
+    /// </para>
     /// </remarks>
-    private async Task SafeShutdownProviderAsync(FeatureProvider? targetProvider, CancellationToken cancellationToken = default)
+    private async Task SafeShutdownProviderAsync(
+        FeatureProvider? targetProvider, CancellationToken cancellationToken = default, bool stopWaitingWhenCanceled = false)
     {
         if (targetProvider == null)
         {
@@ -221,7 +226,8 @@ internal sealed partial class ProviderRepository : IAsyncDisposable
 
         try
         {
-            await targetProvider.ShutdownAsync(cancellationToken).ConfigureAwait(false);
+            var shutdown = targetProvider.ShutdownAsync(cancellationToken);
+            await (stopWaitingWhenCanceled ? shutdown.WaitWithCancellationAsync(cancellationToken) : shutdown).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -289,11 +295,10 @@ internal sealed partial class ProviderRepository : IAsyncDisposable
             this._providersLock.ExitWriteLock();
         }
 
-        foreach (var targetProvider in providers)
-        {
-            // We don't need to take any actions after shutdown.
-            await this.SafeShutdownProviderAsync(targetProvider, cancellationToken).ConfigureAwait(false);
-        }
+        // Call every provider before waiting, so that one that hangs does not keep the others from being shut down.
+        // We don't need to take any actions after shutdown.
+        await Task.WhenAll(providers.Select(provider => this.SafeShutdownProviderAsync(provider, cancellationToken, stopWaitingWhenCanceled: true)))
+            .ConfigureAwait(false);
     }
 
     [LoggerMessage(EventId = 105, Level = LogLevel.Error, Message = "Error shutting down provider: {TargetProviderName}`")]

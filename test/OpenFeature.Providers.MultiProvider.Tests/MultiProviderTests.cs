@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Reflection;
 using NSubstitute;
@@ -594,6 +595,69 @@ public class MultiProviderClassTests
 
         // Assert
         await this._mockProvider1.Received(1).ShutdownAsync(cts.Token);
+    }
+
+    [Fact]
+    public async Task ShutdownAsync_WithCanceledToken_StillShutsDownAllProviders()
+    {
+        // Arrange
+        var providerEntries = new List<ProviderEntry>
+        {
+            new(this._mockProvider1, Provider1Name),
+            new(this._mockProvider2, Provider2Name)
+        };
+        var multiProvider = new MultiProvider(providerEntries, this._mockStrategy);
+        await multiProvider.InitializeAsync(this._evaluationContext, TestContext.Current.CancellationToken);
+
+        this._mockProvider1.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        this._mockProvider2.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        // Act
+        var shutdown = multiProvider.ShutdownAsync(cts.Token);
+
+        // Assert
+        // Before the await, because the API does not wait for the provider when the token is canceled.
+        _ = this._mockProvider1.Received(1).ShutdownAsync(cts.Token);
+        _ = this._mockProvider2.Received(1).ShutdownAsync(cts.Token);
+        await shutdown;
+    }
+
+    [Fact]
+    public async Task ShutdownAsync_CanceledWhileWaitingForEventListeners_HasCalledAllProviders()
+    {
+        // Arrange
+        var providerEntries = new List<ProviderEntry>
+        {
+            new(this._mockProvider1, Provider1Name),
+            new(this._mockProvider2, Provider2Name)
+        };
+        var multiProvider = new MultiProvider(providerEntries, this._mockStrategy);
+        multiProvider.SetStatus(ProviderStatus.Ready);
+
+        this._mockProvider1.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        this._mockProvider2.ShutdownAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+
+        // A listener that is still busy with an event
+        var listener = new TaskCompletionSource<bool>();
+        var listeners = (ConcurrentDictionary<FeatureProvider, Task>)typeof(MultiProvider)
+            .GetField("_eventListeningTasks", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(multiProvider)!;
+        listeners[this._mockProvider1] = listener.Task;
+
+        using var cts = new CancellationTokenSource();
+
+        // Act
+        var shutdown = multiProvider.ShutdownAsync(cts.Token);
+
+        // Assert
+        Assert.False(shutdown.IsCompleted);
+        _ = this._mockProvider1.Received(1).ShutdownAsync(cts.Token);
+        _ = this._mockProvider2.Received(1).ShutdownAsync(cts.Token);
+
+        cts.Cancel();
+        await shutdown;
     }
 
     [Fact]

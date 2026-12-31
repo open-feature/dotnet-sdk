@@ -73,7 +73,7 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated.ShutdownAsync();
+            await isolated.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -94,7 +94,7 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated.ShutdownAsync();
+            await isolated.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -116,8 +116,8 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated1.ShutdownAsync();
-            await isolated2.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -177,8 +177,8 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated1.ShutdownAsync();
-            await isolated2.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -201,8 +201,8 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated1.ShutdownAsync();
-            await isolated2.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -232,7 +232,7 @@ public class IsolatedApiTests
         {
             foreach (var api in instances)
             {
-                await api.ShutdownAsync();
+                await api.ShutdownAsync(TestContext.Current.CancellationToken);
             }
         }
     }
@@ -249,7 +249,7 @@ public class IsolatedApiTests
             await isolated1.SetProviderAsync(provider, TestContext.Current.CancellationToken);
 
             // Shut down first instance — this frees the provider
-            await isolated1.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
 
             // Now the provider should be bindable to another instance
             await isolated2.SetProviderAsync(provider, TestContext.Current.CancellationToken);
@@ -257,7 +257,7 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated2.ShutdownAsync();
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -277,7 +277,7 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated.ShutdownAsync();
+            await isolated.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -293,13 +293,13 @@ public class IsolatedApiTests
         await isolated.SetProviderAsync(isolatedProvider, TestContext.Current.CancellationToken);
 
         // Shutting down isolated instance
-        await isolated.ShutdownAsync();
+        await isolated.ShutdownAsync(TestContext.Current.CancellationToken);
 
         // Singleton should be unaffected
         Assert.Equal("singleton-provider", Api.Instance.GetProviderMetadata()?.Name);
 
         // Cleanup
-        await Api.Instance.ShutdownAsync();
+        await Api.Instance.ShutdownAsync(TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -314,14 +314,14 @@ public class IsolatedApiTests
             await isolated1.SetProviderAsync(provider1, TestContext.Current.CancellationToken);
             await isolated2.SetProviderAsync(provider2, TestContext.Current.CancellationToken);
 
-            await isolated1.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
 
             // isolated2 should be unaffected
             Assert.Equal("provider-2", isolated2.GetProviderMetadata()?.Name);
         }
         finally
         {
-            await isolated2.ShutdownAsync();
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -349,8 +349,8 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated1.ShutdownAsync();
-            await isolated2.ShutdownAsync();
+            await isolated1.ShutdownAsync(TestContext.Current.CancellationToken);
+            await isolated2.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 
@@ -372,7 +372,7 @@ public class IsolatedApiTests
         }
         finally
         {
-            await isolated.ShutdownAsync();
+            await isolated.ShutdownAsync(TestContext.Current.CancellationToken);
         }
     }
 }

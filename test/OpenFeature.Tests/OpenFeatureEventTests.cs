@@ -1,4 +1,6 @@
 using AutoFixture;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 using NSubstitute;
 using OpenFeature.Constant;
 using OpenFeature.Model;
@@ -39,7 +41,7 @@ public class OpenFeatureEventTest : ClearOpenFeatureInstanceFixture
         eventHandler.Received().Invoke(Arg.Is<ProviderEventPayload>(payload => payload == myEvent.EventPayload));
 
         // shut down the event executor
-        await eventExecutor.ShutdownAsync();
+        await eventExecutor.ShutdownAsync(TestContext.Current.CancellationToken);
 
         // the next event should not be propagated to the event handler
         var newEventPayload = new ProviderEventPayload
@@ -746,5 +748,53 @@ public class OpenFeatureEventTest : ClearOpenFeatureInstanceFixture
         await Api.Instance.SetProviderAsync("5.3.5", provider, TestContext.Current.CancellationToken);
         _ = provider.SendEventAsync(type, TestContext.Current.CancellationToken);
         await Utils.AssertUntilAsync(_ => Assert.True(provider.Status == status));
+    }
+
+    [Fact]
+    public async Task Canceled_Shutdown_Does_Not_Wait_For_Queued_Events()
+    {
+        // Not the singleton, so that the blocked handler cannot affect other tests.
+        var api = new Api();
+        var logger = new FakeLogger();
+        api.SetLogger(logger);
+
+        var handlerStarted = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseHandler = new ManualResetEventSlim();
+        api.AddHandler(ProviderEventTypes.ProviderConfigurationChanged, _ =>
+        {
+            handlerStarted.TrySetResult(true);
+            releaseHandler.Wait();
+        });
+
+        var testProvider = new TestProvider();
+        await api.SetProviderAsync(testProvider, TestContext.Current.CancellationToken);
+
+        try
+        {
+            await testProvider.SendEventAsync(ProviderEventTypes.ProviderConfigurationChanged, TestContext.Current.CancellationToken);
+            await Utils.WaitOrTimeoutAsync(handlerStarted.Task, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+
+            // The channels of the provider and of the API hold one event each. The third event only fits
+            // into the provider's channel after the first one is queued behind the running handler.
+            for (var i = 0; i < 3; i++)
+            {
+                await testProvider.SendEventAsync(ProviderEventTypes.ProviderConfigurationChanged, TestContext.Current.CancellationToken);
+            }
+
+            using var cancellationTokenSource = new CancellationTokenSource();
+            var shutdown = api.ShutdownAsync(cancellationTokenSource.Token);
+            Assert.False(shutdown.IsCompleted);
+
+            cancellationTokenSource.Cancel();
+            await Utils.WaitOrTimeoutAsync(shutdown, TestContext.Current.CancellationToken, TimeSpan.FromSeconds(5));
+
+            var record = Assert.Single(logger.Collector.GetSnapshot());
+            Assert.Equal(101, record.Id);
+            Assert.Equal(LogLevel.Warning, record.Level);
+        }
+        finally
+        {
+            releaseHandler.Set();
+        }
     }
 }

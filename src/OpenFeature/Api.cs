@@ -313,21 +313,57 @@ public sealed class Api : IEventBus
     /// Once shut down is complete, API is reset and ready to use again.
     /// </para>
     /// </summary>
-    public async Task ShutdownAsync()
+    /// <returns>A <see cref="Task"/> that completes once all providers are shut down.</returns>
+    public Task ShutdownAsync()
     {
-        await this._shutdownLock.WaitAsync().ConfigureAwait(false);
+        return this.ShutdownAsync(CancellationToken.None);
+    }
+
+    /// <summary>
+    /// <para>
+    /// Shut down and reset the current status of OpenFeature API.
+    /// </para>
+    /// <para>
+    /// This call cleans up all active providers and attempts to shut down internal event handling mechanisms.
+    /// Once shut down is complete, API is reset and ready to use again.
+    /// </para>
+    /// </summary>
+    /// <remarks>
+    /// The shutdown function of every active provider is called, even if <paramref name="cancellationToken"/> is already canceled.
+    /// Once it is canceled, the providers are no longer waited for, and no exception is thrown. If a logger is set with <see cref="SetLogger"/>,
+    /// an error is logged for each provider that did not finish.
+    /// </remarks>
+    /// <param name="cancellationToken">Propagates notification that the shutdown should be canceled. It is passed to each provider.</param>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled while waiting for another shutdown to finish</exception>
+    /// <returns>A <see cref="Task"/> that completes once all providers are shut down, or <paramref name="cancellationToken"/> is canceled.</returns>
+    public async Task ShutdownAsync(CancellationToken cancellationToken)
+    {
+        // An already canceled token must not keep the providers from being shut down, so it only limits the wait for another shutdown.
+        if (!await this._shutdownLock.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
+        {
+            await this._shutdownLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
-            await using (this._eventExecutor.ConfigureAwait(false))
-            await using (this._repository.ConfigureAwait(false))
-            {
-                this._evaluationContext = EvaluationContext.Empty;
-                this._hooks.Clear();
-                this._transactionContextPropagator = new NoOpTransactionContextPropagator();
+            var eventExecutor = this._eventExecutor;
+            var repository = this._repository;
 
-                // TODO: make these lazy to avoid extra allocations on the common cleanup path?
-                this._eventExecutor = new EventExecutor();
-                this._repository = new ProviderRepository();
+            this._evaluationContext = EvaluationContext.Empty;
+            this._hooks.Clear();
+            this._transactionContextPropagator = new NoOpTransactionContextPropagator();
+
+            // TODO: make these lazy to avoid extra allocations on the common cleanup path?
+            this._eventExecutor = new EventExecutor();
+            this._repository = new ProviderRepository();
+
+            try
+            {
+                await repository.DisposeAsync(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                await eventExecutor.ShutdownAsync(cancellationToken).ConfigureAwait(false);
             }
         }
         finally

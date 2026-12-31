@@ -2,11 +2,12 @@ using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenFeature.Constant;
+using OpenFeature.Extension;
 using OpenFeature.Model;
 
 namespace OpenFeature;
 
-internal sealed partial class EventExecutor : IAsyncDisposable
+internal sealed partial class EventExecutor
 {
     private readonly object _lockObj = new();
     public readonly Channel<object> EventChannel = Channel.CreateBounded<object>(1);
@@ -27,8 +28,6 @@ internal sealed partial class EventExecutor : IAsyncDisposable
         this._logger = NullLogger<EventExecutor>.Instance;
         Task.Run(this.ProcessEventAsync);
     }
-
-    public ValueTask DisposeAsync() => new(this.ShutdownAsync());
 
     internal void SetLogger(ILogger logger) => this._logger = logger;
 
@@ -358,14 +357,24 @@ internal sealed partial class EventExecutor : IAsyncDisposable
         }
     }
 
-    public async Task ShutdownAsync()
+    public async Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
         this.EventChannel.Writer.Complete();
-        await this.EventChannel.Reader.Completion.ConfigureAwait(false);
+        try
+        {
+            await this.EventChannel.Reader.Completion.WaitWithCancellationAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            this.ShutdownCanceledBeforeEventsHandled();
+        }
     }
 
     [LoggerMessage(100, LogLevel.Error, "Error running handler")]
     partial void ErrorRunningHandler(Exception exception);
+
+    [LoggerMessage(101, LogLevel.Warning, "Shutdown was canceled before all events were handled")]
+    partial void ShutdownCanceledBeforeEventsHandled();
 }
 
 internal class Event

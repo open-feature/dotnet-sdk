@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OpenFeature.Constant;
+using OpenFeature.Extension;
 using OpenFeature.Model;
 using OpenFeature.Providers.MultiProvider.Models;
 using OpenFeature.Providers.MultiProvider.Strategies;
@@ -409,19 +410,26 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                 return;
             }
 
-            // For status-changing events, update provider status and check if MultiProvider status should change
-            UpdateProviderStatusFromEvent(registeredProvider, eventPayload);
-
-            // Check if MultiProvider status has changed due to this provider's status change
-            var providerStatuses = this._registeredProviders.Select(rp => rp.Status).ToList();
-            var newMultiProviderStatus = DetermineAggregateStatus(providerStatuses);
-
             ProviderStatus previousStatus;
+            ProviderStatus newMultiProviderStatus;
             ProviderEventTypes? eventType = null;
 
-            // Only emit event if MultiProvider status actually changed
             lock (this._providerStatusLock)
             {
+                // A shutdown cancels the token before it sets the statuses, so a late event cannot overwrite them
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                // For status-changing events, update provider status and check if MultiProvider status should change
+                UpdateProviderStatusFromEvent(registeredProvider, eventPayload);
+
+                // Check if MultiProvider status has changed due to this provider's status change
+                var providerStatuses = this._registeredProviders.Select(rp => rp.Status).ToList();
+                newMultiProviderStatus = DetermineAggregateStatus(providerStatuses);
+
+                // Only emit event if MultiProvider status actually changed
                 if (newMultiProviderStatus != this._providerStatus)
                 {
                     previousStatus = this._providerStatus;
@@ -464,6 +472,14 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
                 Message = $"Error processing event from provider {registeredProvider.Name}: {ex.Message}",
                 ErrorType = ErrorType.General
             }, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private void SetProviderStatus(RegisteredProvider registeredProvider, ProviderStatus status)
+    {
+        lock (this._providerStatusLock)
+        {
+            registeredProvider.SetStatus(status);
         }
     }
 
@@ -590,7 +606,7 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
         }
     }
 
-    private async Task ShutdownEventProcessingAsync()
+    private void CancelEventProcessing()
     {
         // Cancel event processing - protect against ObjectDisposedException during concurrent shutdown
         try
@@ -601,13 +617,16 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
         {
             // Expected if already disposed during concurrent shutdown
         }
+    }
 
+    private async Task WaitForEventListenersAsync(CancellationToken cancellationToken)
+    {
         // Wait for all event listening tasks to complete, ignoring cancellation exceptions
         if (this._eventListeningTasks.Count != 0)
         {
             try
             {
-                await Task.WhenAll(this._eventListeningTasks.Values).ConfigureAwait(false);
+                await Task.WhenAll(this._eventListeningTasks.Values).WaitWithCancellationAsync(cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
@@ -618,31 +637,40 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
     private async Task InternalShutdownAsync(CancellationToken cancellationToken)
     {
-        await this.ShutdownEventProcessingAsync().ConfigureAwait(false);
-        await this._shutdownSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        this.CancelEventProcessing();
+
+        // An already canceled token must not keep the providers from being shut down, so it only limits the wait for another shutdown.
+        if (!await this._shutdownSemaphore.WaitAsync(0, CancellationToken.None).ConfigureAwait(false))
+        {
+            await this._shutdownSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         try
         {
             // We should be able to shut down the provider when it is in Ready or Fatal status.
             if ((this.Status != ProviderStatus.Ready && this.Status != ProviderStatus.Fatal) || this._disposed == 1)
             {
+                await this.WaitForEventListenersAsync(cancellationToken).ConfigureAwait(false);
                 return;
             }
 
+            // Call the providers before the first wait: the caller may stop waiting then, and a dispose would skip the providers not called yet.
             var shutdownTasks = this._registeredProviders.Select(async rp =>
             {
                 try
                 {
                     await rp.Provider.ShutdownAsync(cancellationToken).ConfigureAwait(false);
-                    rp.SetStatus(ProviderStatus.NotReady);
+                    this.SetProviderStatus(rp, ProviderStatus.NotReady);
                     return new ChildProviderStatus { ProviderName = rp.Name };
                 }
                 catch (Exception ex)
                 {
-                    rp.SetStatus(ProviderStatus.Fatal);
+                    this.SetProviderStatus(rp, ProviderStatus.Fatal);
                     return new ChildProviderStatus { ProviderName = rp.Name, Error = ex };
                 }
-            });
+            }).ToList();
 
+            await this.WaitForEventListenersAsync(cancellationToken).ConfigureAwait(false);
             var results = await Task.WhenAll(shutdownTasks).ConfigureAwait(false);
             var failures = results.Where(r => r.Error != null).ToList();
 
