@@ -87,13 +87,14 @@ internal sealed partial class ProviderRepository
             this._providersLock.ExitWriteLock();
         }
 
-        await InitProviderAsync(this._defaultProvider, context, afterInitSuccess, afterInitError, cancellationToken)
+        await InitProviderAsync(featureProvider, context, null, afterInitSuccess, afterInitError, cancellationToken)
             .ConfigureAwait(false);
     }
 
     private static async Task InitProviderAsync(
         FeatureProvider? newProvider,
         EvaluationContext context,
+        string? domain,
         Func<FeatureProvider, CancellationToken, Task>? afterInitialization,
         Func<FeatureProvider, Exception, CancellationToken, Task>? afterError,
         CancellationToken cancellationToken = default)
@@ -106,7 +107,7 @@ internal sealed partial class ProviderRepository
         {
             try
             {
-                await newProvider.InitializeAsync(context, cancellationToken).ConfigureAwait(false);
+                await newProvider.InitializeAsync(context, domain, cancellationToken).ConfigureAwait(false);
                 if (afterInitialization != null)
                 {
                     await afterInitialization.Invoke(newProvider, cancellationToken).ConfigureAwait(false);
@@ -175,7 +176,7 @@ internal sealed partial class ProviderRepository
             this._providersLock.ExitWriteLock();
         }
 
-        await InitProviderAsync(featureProvider, context, afterInitSuccess, afterInitError, cancellationToken).ConfigureAwait(false);
+        await InitProviderAsync(featureProvider, context, domain, afterInitSuccess, afterInitError, cancellationToken).ConfigureAwait(false);
     }
 
     /// <remarks>

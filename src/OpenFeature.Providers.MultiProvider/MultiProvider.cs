@@ -25,6 +25,10 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 {
     private readonly BaseEvaluationStrategy _evaluationStrategy;
     private readonly IReadOnlyList<RegisteredProvider> _registeredProviders;
+
+    // Every provider below this one, at any depth. Nested MultiProviders can share a provider, so each instance is
+    // listed once. This keeps the domain checks from walking every path to a shared provider.
+    private readonly FeatureProvider[] _descendants;
     private readonly Metadata _metadata;
 
     private readonly SemaphoreSlim _initializationSemaphore = new(1, 1);
@@ -61,6 +65,10 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
         this._evaluationStrategy = evaluationStrategy ?? new FirstMatchStrategy();
         this._registeredProviders = RegisterProviders(entries);
+        this._descendants = this._registeredProviders
+            .SelectMany(rp => rp.Provider is MultiProvider nested ? [nested, .. nested._descendants] : new[] { rp.Provider })
+            .Distinct()
+            .ToArray();
 
         // Create aggregate metadata
         this._metadata = new Metadata(MultiProviderConstants.ProviderName);
@@ -74,6 +82,40 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
 
     /// <inheritdoc/>
     public override Metadata GetMetadata() => this._metadata;
+
+    /// <summary>
+    /// Reports whether any of the underlying providers is domain-scoped.
+    /// </summary>
+    /// <remarks>
+    /// All underlying providers are initialized with the domain of the MultiProvider. If one of them can serve
+    /// only a single domain, the MultiProvider can serve only a single domain too.
+    /// </remarks>
+    public override bool IsDomainScoped => this.DomainScopedProviders.Any();
+
+    // A nested MultiProvider is only as domain-scoped as its own descendants, which are listed here too.
+    private IEnumerable<FeatureProvider> DomainScopedProviders =>
+        this._descendants.Where(p => p is not MultiProvider && p.IsDomainScoped);
+
+    /// <inheritdoc/>
+    internal override bool IsBoundToOtherDomain(string? domain) =>
+        base.IsBoundToOtherDomain(domain) || this.DomainScopedProviders.Any(p => p.IsBoundToOtherDomain(domain));
+
+    /// <inheritdoc/>
+    internal override void BindDomain(string? domain)
+    {
+        this.BindSelf(domain);
+        foreach (var provider in this.DomainScopedProviders)
+        {
+            provider.BindDomain(domain);
+        }
+
+        foreach (var nested in this._descendants.OfType<MultiProvider>().Where(p => p.IsDomainScoped))
+        {
+            nested.BindSelf(domain);
+        }
+    }
+
+    private void BindSelf(string? domain) => base.BindDomain(domain);
 
     /// <inheritdoc/>
     internal override ProviderStatus Status
@@ -152,7 +194,11 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
     }
 
     /// <inheritdoc/>
-    public override async Task InitializeAsync(EvaluationContext context, CancellationToken cancellationToken = default)
+    public override Task InitializeAsync(EvaluationContext context, CancellationToken cancellationToken = default)
+        => this.InitializeAsync(context, null, cancellationToken);
+
+    /// <inheritdoc/>
+    public override async Task InitializeAsync(EvaluationContext context, string? domain, CancellationToken cancellationToken = default)
     {
         if (this._disposed == 1)
         {
@@ -171,7 +217,7 @@ public sealed partial class MultiProvider : FeatureProvider, IAsyncDisposable
             {
                 try
                 {
-                    await rp.Provider.InitializeAsync(context, cancellationToken).ConfigureAwait(false);
+                    await rp.Provider.InitializeAsync(context, domain, cancellationToken).ConfigureAwait(false);
                     rp.SetStatus(ProviderStatus.Ready);
                     return new ChildProviderStatus { ProviderName = rp.Name };
                 }
