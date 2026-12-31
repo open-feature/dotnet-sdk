@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.15.0](https://github.com/open-feature/dotnet-sdk/compare/v2.14.2...v2.15.0) (2026-12-31)
+
+
+### 🐛 Bug Fixes
+
+* **build:** pin patched System.Text.Json for test projects ([91d813e](https://github.com/open-feature/dotnet-sdk/commit/91d813ee4aeedb4305e8ceefa99ba34647e037c2))
+* **hosting:** install providers registered with a derived options type ([#880](https://github.com/open-feature/dotnet-sdk/issues/880)) ([f502152](https://github.com/open-feature/dotnet-sdk/commit/f502152f68209c1a375bbad27f0fd921c9b56e55)), refs [#879](https://github.com/open-feature/dotnet-sdk/issues/879)
+* pass a cancellation token to the providers on shutdown ([#882](https://github.com/open-feature/dotnet-sdk/issues/882)) ([4c01495](https://github.com/open-feature/dotnet-sdk/commit/4c014950e2626f84e343aa5843a73c3058296425))
+
+
+### ✨ New Features
+
+* target net472 instead of net462 (.NET Framework 4.6.2 end of support) ([#877](https://github.com/open-feature/dotnet-sdk/issues/877)) ([69bd20f](https://github.com/open-feature/dotnet-sdk/commit/69bd20f8f1f29aad068899d47d32feb01fe48f63))
+* Upgrade to the dotnet 11 ([#861](https://github.com/open-feature/dotnet-sdk/issues/861)) ([d01d9d0](https://github.com/open-feature/dotnet-sdk/commit/d01d9d054a9ce1f8e78afea23d37b9e2596a4eec))
+
 ## [2.14.2](https://github.com/open-feature/dotnet-sdk/compare/v2.14.1...v2.14.2) (2026-11-21)
 
 
