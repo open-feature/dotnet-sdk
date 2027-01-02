@@ -1,5 +1,5 @@
 {
-  "lastUpdated": 1798773472220,
+  "lastUpdated": 1798859697867,
   "repoUrl": "https://github.com/open-feature/dotnet-sdk",
   "entries": {
     "OpenFeature.Benchmark.OpenFeatureClientBenchmarks": [
@@ -25231,6 +25231,141 @@
             "bytesAllocated": 1496
           }
         ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "Beehtrix"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "f502152f68209c1a375bbad27f0fd921c9b56e55",
+          "message": "fix(hosting): install providers registered with a derived options type (#880)\n\nAddProvider<TOptions> marked the provider on IOptions<TOptions>, but the lifecycle manager reads IOptions<OpenFeatureOptions>, so AddInMemoryProvider never set its provider on the Api. Mark the provider on OpenFeatureOptions as well, and read the in-memory options through IOptionsMonitor so a domain provider resolves from the root container under scope validation.\n\nFixes #879\n\nSigned-off-by: Beehtrix <walkin_danger@hotmail.com>",
+          "timestamp": "2026-12-31T17:39:40Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/f502152f68209c1a375bbad27f0fd921c9b56e55"
+        },
+        "date": 1798859697867,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9699.992432814379,
+            "unit": "ns",
+            "range": "± 14.593833755648182",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9484.066983736479,
+            "unit": "ns",
+            "range": "± 18.36426676549988",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetBooleanValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9608.672594510592,
+            "unit": "ns",
+            "range": "± 45.56248316521621",
+            "bytesAllocated": 1408
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9758.160172526043,
+            "unit": "ns",
+            "range": "± 54.02706625375504",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9796.48265991211,
+            "unit": "ns",
+            "range": "± 85.53692258142954",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetStringValue_WithoutEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9898.57592538687,
+            "unit": "ns",
+            "range": "± 15.562401373695103",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9698.671696980795,
+            "unit": "ns",
+            "range": "± 42.209191911049146",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9612.57538655599,
+            "unit": "ns",
+            "range": "± 53.512388467253885",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetIntegerValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9556.507703508649,
+            "unit": "ns",
+            "range": "± 33.22626318034286",
+            "bytesAllocated": 1480
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9694.790315900531,
+            "unit": "ns",
+            "range": "± 67.1946990907182",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9575.637360792894,
+            "unit": "ns",
+            "range": "± 15.281053963059678",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetDoubleValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9585.103255208332,
+            "unit": "ns",
+            "range": "± 53.77896582319358",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithoutEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9932.387070875902,
+            "unit": "ns",
+            "range": "± 48.5042340672775",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithoutFlagEvaluationOptions",
+            "value": 9788.03837803432,
+            "unit": "ns",
+            "range": "± 29.746199843767418",
+            "bytesAllocated": 1496
+          },
+          {
+            "name": "OpenFeature.Benchmark.OpenFeatureClientBenchmarks.OpenFeatureClient_GetObjectValue_WithEmptyEvaluationContext_WithEmptyFlagEvaluationOptions",
+            "value": 9805.704033484826,
+            "unit": "ns",
+            "range": "± 33.033982285028024",
+            "bytesAllocated": 1496
+          }
+        ]
       }
     ],
     "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks": [
@@ -28137,6 +28272,57 @@
             "value": 5620.471359797886,
             "unit": "ns",
             "range": "± 33.869985025270935",
+            "bytesAllocated": 4008
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "username": "Beehtrix"
+          },
+          "committer": {
+            "username": "web-flow"
+          },
+          "sha": "f502152f68209c1a375bbad27f0fd921c9b56e55",
+          "message": "fix(hosting): install providers registered with a derived options type (#880)\n\nAddProvider<TOptions> marked the provider on IOptions<TOptions>, but the lifecycle manager reads IOptions<OpenFeatureOptions>, so AddInMemoryProvider never set its provider on the Api. Mark the provider on OpenFeatureOptions as well, and read the in-memory options through IOptionsMonitor so a domain provider resolves from the root container under scope validation.\n\nFixes #879\n\nSigned-off-by: Beehtrix <walkin_danger@hotmail.com>",
+          "timestamp": "2026-12-31T17:39:40Z",
+          "url": "https://github.com/open-feature/dotnet-sdk/commit/f502152f68209c1a375bbad27f0fd921c9b56e55"
+        },
+        "date": 1798859697867,
+        "metadata": {
+          "environment": {
+            "Architecture": "X64",
+            "BenchmarkDotNetVersion": "0.15.8",
+            "DotNetCliVersion": "11.0.101",
+            "LogicalCoreCount": 4,
+            "OsVersion": "Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)",
+            "PhysicalCoreCount": 2,
+            "PhysicalProcessorCount": 1,
+            "ProcessorName": "AMD EPYC 7763",
+            "RuntimeVersion": ".NET 11.0.1 (11.0.1, 11.0.126.57004)"
+          }
+        },
+        "benches": [
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.AllContextsEmpty",
+            "value": 735.4915263312204,
+            "unit": "ns",
+            "range": "± 8.514475628309961",
+            "bytesAllocated": 1288
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.OnlyInvocationContext",
+            "value": 1763.2195159367152,
+            "unit": "ns",
+            "range": "± 10.97917894615649",
+            "bytesAllocated": 1608
+          },
+          {
+            "name": "OpenFeature.Benchmark.EvaluationContextMergeBenchmarks.ApiClientAndInvocationContexts",
+            "value": 7384.186229160854,
+            "unit": "ns",
+            "range": "± 36.905537639735954",
             "bytesAllocated": 4008
           }
         ]
